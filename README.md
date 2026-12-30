@@ -1,30 +1,82 @@
 ## SCXML Sdk
 
-IntelliJ and Gradle Plugins for modeling and integration of Harel Statecharts via _State Chart XML (SCXML)_.
+IntelliJ Plugin for modeling, execution and debugging of Harel Statecharts via _State Chart XML (SCXML)_.
 
-Harel Statecharts are an extended form of Finit-State Machines (FSM). Harel Statecharts are part of Unified Modeling Language (UML).
+Harel Statecharts are an extended form of Finite-State Machines (FSM). Harel Statecharts are part of Unified Modeling Language (UML).
 
 [SCXML](https://www.w3.org/TR/scxml/) is not only a XML Schema, it specifies also a generic state-machine-based execution environment with an implementation in pseudocode.
 
-This project tries to support graphical editing and execution on different platforms. 
-The SCXML pseudocode from W3C is implemented as re-usable Java-library and as Rust application.
+The plugin works together with two implementations of this pseudocode:
++ [javaFSM](https://github.com/BWeng20/javaFSM), a Java library. Its document model, graphical editor and trace client are used by this plugin.
++ [ruFSM](https://github.com/BWeng20/rFSM), written in Rust.
 
-### === CONSTRUCTION SITE ===
+The plugin needs an IDE of JetBrains, version 2024.2 or newer. Nothing specific for Java is used, so it doesn't depend on IntelliJ IDEA.
 
+### Features
 
-Plan:
-+ Graphical SCXML Editor for IntelliJ
-  + SCXML Schema to support manual editor (done).
-  + Interactive Graphical representation (using SVG).
-  + Extension of SCXML-files to store graphical properties: [graph.xsd](src/main/resources/xsd/graph.xsd).
-  + Editors for Executable Content with syntax/context support (language injection or some special LanguageTextField?)
+#### Editor
+
+`.scxml` files are shown as text and diagram, side by side. Both show the same document: changes of the diagram are written to the text and can be
+undone as usual, changes of the text are shown by the diagram. As long as the text has errors, the last correct diagram is shown and can't be changed.
+
+The text is validated by the XML Schema of SCXML. Additional problems, e.g. unknown targets, are shown as warnings.
+
+The layout is stored in the SCXML file, in elements and attributes of an own namespace. They are ignored by the runtimes.
+
+#### Run and Debug
+
+The context menu of a SCXML file contains _Run_ and _Debug_ for javaFSM and ruFSM. The run configurations (type _SCXML State Machine_) can also be
+created manually. The runtime is an own process, it is stopped by the _Stop_ button of the IDE.
+
+|               | Run                                 | Debug                                                                        |
+|---------------|-------------------------------------|------------------------------------------------------------------------------|
+| Start         | The runtime starts the file         | The runtime starts empty, the file is uploaded by the trace window           |
+| End           | Together with the state machine     | Only by _Stop_, so changed versions of the file can be tested without restart |
+| Trace server  | Token only if specified             | Always with a token, a random one if none is specified                       |
+
+In both modes, the trace server can only be reached from the same computer.
+
+javaFSM is part of the plugin and is executed with the Java of the IDE. ruFSM has to be installed, including the trace server that is not part of the
+default features:
+
+```
+cargo install ruFsm --features TraceServer,WebSocketEventIOProcessor
+```
+
+#### Trace Window
+
+The tool window _FSM Trace_ has a tab for each started runtime. It shows sessions, active states and traces, sends events, evaluates expressions,
+and executes sessions step by step. _Start File_ in the toolbar uploads the current version of the file and replaces the running one.
+
+_Connect to Running FSM_ (+) opens a tab to connect to a program that is already running, e.g.
+
+```
+rufsm -trace:port 4711 examples/TrafficLight.scxml
+```
+
+#### Settings
+
+_Settings / Languages & Frameworks / SCXML SDK_ contains the options of the diagram, folders for included files and the locations of the runtimes.
+For ruFSM this can also be the folder of the Cargo project, it is then built before the start.
+
+### Build
+
+The project needs the current development version of javaFSM. If the project javaFSM exists beside this one (`../javaFSM`, or the folder specified by
+the Gradle property `javaFsmPath`), it is built together with the plugin. Otherwise the artifacts have to be available in a Maven repository.
+
+| Command                                    |                                                                                    |
+|--------------------------------------------|------------------------------------------------------------------------------------|
+| `gradlew runIde`                           | Starts an IDE with the plugin                                                      |
+| `gradlew runLocalIde -PlocalIde=<folder>`  | Same with an installed IDE, but with separate settings                             |
+| `gradlew buildPlugin`                      | Creates the archive in `build/distributions`, can be installed by _Install Plugin from Disk_ |
+| `gradlew test -Prufsm=<program>`           | Executes the tests. Without the property, the tests with ruFSM are skipped          |
+| `gradlew verifyPlugin -PlocalIde=<folder>` | Checks the compatibility with an installed IDE                                     |
+
+### Plan
+
++ Editors for Executable Content with syntax/context support (language injection or some special LanguageTextField?)
 + IntelliJ Language Support for Executable Content: 
   + ECMAScript
   + Expression Language.
-+ FSM Runtime: see javaFSM
 + Gradle Plugin
   + Generator for SVG from enriched SCXML.
-
-### SVG
-
-_TODO_

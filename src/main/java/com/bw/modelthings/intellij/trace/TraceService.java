@@ -1,9 +1,9 @@
 package com.bw.modelthings.intellij.trace;
 
 import com.bw.modelthings.intellij.ScXmlSdkBundle;
-import com.intellij.execution.process.ProcessAdapter;
 import com.intellij.execution.process.ProcessEvent;
 import com.intellij.execution.process.ProcessHandler;
+import com.intellij.execution.process.ProcessListener;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.components.Service;
@@ -58,7 +58,7 @@ public final class TraceService
 							@Nullable Path file, boolean startsClient)
 	{
 		TracePanel panel = new TracePanel(_theProject, process, file);
-		process.addProcessListener(new ProcessAdapter()
+		process.addProcessListener(new ProcessListener()
 		{
 			@Override
 			public void processTerminated(@NotNull ProcessEvent event)
@@ -68,8 +68,11 @@ public final class TraceService
 			}
 		});
 		show(name, panel);
+		// The client calls the listener directly by Swing, but documents can only be saved in a context of the IDE.
+		Runnable starter = () -> ApplicationManager.getApplication()
+												   .invokeLater(panel::startFile);
 		panel.getClient()
-			 .connectWhenAvailable(address, token, startsClient && file != null ? panel::startFile : null);
+			 .connectWhenAvailable(address, token, startsClient && file != null ? starter : null);
 	}
 
 	/**

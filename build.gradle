@@ -100,6 +100,7 @@ intellijPlatform {
 // Adds the runtime to the plugin, beside the folder "lib" that contains the class path.
 tasks.withType(org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask).configureEach {
     from(configurations.fsmRuntime) {
+        include '*.jar'
         into pluginName.map { "$it/runtime" }
     }
 }

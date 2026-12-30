@@ -4,6 +4,7 @@ import com.bw.fsm.ui.TraceClient;
 import com.bw.modelthings.intellij.settings.Configuration;
 import com.bw.modelthings.intellij.settings.PersistenceService;
 import com.intellij.execution.Executor;
+import com.intellij.execution.actions.ConfigurationContext;
 import com.intellij.execution.executors.DefaultDebugExecutor;
 import com.intellij.execution.executors.DefaultRunExecutor;
 import com.intellij.execution.process.CapturingProcessAdapter;
@@ -11,6 +12,7 @@ import com.intellij.execution.process.OSProcessHandler;
 import com.intellij.execution.runners.ExecutionEnvironment;
 import com.intellij.execution.runners.ExecutionEnvironmentBuilder;
 import com.intellij.openapi.util.JDOMUtil;
+import com.intellij.psi.PsiFile;
 import com.intellij.testFramework.PlatformTestUtil;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 import com.intellij.util.execution.ParametersListUtil;
@@ -111,6 +113,20 @@ public class FsmRunTest extends BasePlatformTestCase
 							   .getTracePort());
 	}
 
+	public void testContextMenuCreatesConfigurations()
+	{
+		PsiFile file = myFixture.configureByText("light.scxml", TEXT);
+		List<String> names = new ConfigurationContext(file).createConfigurationsFromContext()
+														   .stream()
+														   .map(created -> created.getConfiguration()
+																				  .getName())
+														   .sorted()
+														   .toList();
+		assertEquals(List.of("light (javaFSM)", "light (ruFSM)"), names);
+		PsiFile other = myFixture.configureByText("light.xml", TEXT);
+		assertNull(new ConfigurationContext(other).createConfigurationsFromContext());
+	}
+
 	public void testRunWithJava() throws Exception
 	{
 		execute(FsmRuntime.JAVA, DefaultRunExecutor.getRunExecutorInstance());
@@ -156,15 +172,14 @@ public class FsmRunTest extends BasePlatformTestCase
 			waitFor(output, () -> client.isReady() && output.getOutput()
 															.getStdout()
 															.contains("Enter <first>"));
-			if (isDebug)
-			{
-				// A new version replaces the running one.
-				Files.writeString(_file, TEXT.replace("\"first\"", "\"second\""));
-				client.uploadAndStart(_file, "");
-				waitFor(output, () -> output.getOutput()
-											.getStdout()
-											.contains("Enter <second>"));
-			}
+			// A new version replaces the running one.
+			Files.writeString(_file, TEXT.replace("\"first\"", "\"second\""));
+			client.uploadAndStart(_file, "");
+			waitFor(output, () -> output.getOutput()
+										.getStdout()
+										.contains("Exit <first>") && output.getOutput()
+																		   .getStdout()
+																		   .contains("Enter <second>"));
 			assertFalse(handler.isProcessTerminated());
 			handler.destroyProcess();
 			waitFor(output, handler::isProcessTerminated);

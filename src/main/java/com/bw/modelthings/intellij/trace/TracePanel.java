@@ -16,12 +16,24 @@ import com.intellij.openapi.project.DumbAwareAction;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.SimpleToolWindowPanel;
 import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.ui.JBColor;
 import com.intellij.ui.components.JBScrollPane;
+import com.intellij.util.ui.JBUI;
+import com.intellij.util.ui.UIUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import javax.swing.BorderFactory;
 import javax.swing.Icon;
+import javax.swing.JPanel;
+import javax.swing.JSplitPane;
+import javax.swing.Scrollable;
+import javax.swing.SwingConstants;
+import javax.swing.plaf.basic.BasicSplitPaneDivider;
+import javax.swing.plaf.basic.BasicSplitPaneUI;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Rectangle;
 import java.nio.file.Path;
 import java.util.function.BooleanSupplier;
 
@@ -63,10 +75,14 @@ class TracePanel extends SimpleToolWindowPanel implements Disposable
 		toolbar.setTargetComponent(this);
 		setToolbar(toolbar.getComponent());
 
-		JBScrollPane scrollPane = new JBScrollPane(_client);
-		scrollPane.setBorder(BorderFactory.createEmptyBorder());
-		// Uses the available space as long as all controls are visible.
-		_client.setPreferredSize(_client.getMinimumSize());
+		for (JSplitPane split : UIUtil.findComponentsOfType(_client, JSplitPane.class))
+		{
+			split.setUI(new SplitPaneUI());
+			split.setBorder(JBUI.Borders.empty());
+			split.setDividerSize(JBUI.scale(5));
+		}
+		JBScrollPane scrollPane = new JBScrollPane(new ClientView(_client));
+		scrollPane.setBorder(JBUI.Borders.empty());
 		setContent(scrollPane);
 	}
 
@@ -155,6 +171,86 @@ class TracePanel extends SimpleToolWindowPanel implements Disposable
 		public @NotNull ActionUpdateThread getActionUpdateThread()
 		{
 			return ActionUpdateThread.EDT;
+		}
+	}
+
+	/**
+	 * Uses the available space as long as all controls are visible, otherwise it is scrolled.
+	 */
+	private static final class ClientView extends JPanel implements Scrollable
+	{
+		private final TraceClient _client;
+
+		private ClientView(@NotNull TraceClient client)
+		{
+			super(new BorderLayout());
+			_client = client;
+			add(client, BorderLayout.CENTER);
+		}
+
+		@Override
+		public Dimension getPreferredSize()
+		{
+			return _client.getMinimumSize();
+		}
+
+		@Override
+		public Dimension getPreferredScrollableViewportSize()
+		{
+			return getPreferredSize();
+		}
+
+		@Override
+		public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction)
+		{
+			return JBUI.scale(20);
+		}
+
+		@Override
+		public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction)
+		{
+			return orientation == SwingConstants.VERTICAL ? visibleRect.height : visibleRect.width;
+		}
+
+		@Override
+		public boolean getScrollableTracksViewportWidth()
+		{
+			return getParent().getWidth() >= getPreferredSize().width;
+		}
+
+		@Override
+		public boolean getScrollableTracksViewportHeight()
+		{
+			return getParent().getHeight() >= getPreferredSize().height;
+		}
+	}
+
+	/**
+	 * The default of the IDE has bright dividers.
+	 */
+	private static final class SplitPaneUI extends BasicSplitPaneUI
+	{
+		@Override
+		public BasicSplitPaneDivider createDefaultDivider()
+		{
+			BasicSplitPaneDivider divider = new BasicSplitPaneDivider(this)
+			{
+				@Override
+				public void paint(Graphics g)
+				{
+					g.setColor(JBColor.border());
+					if (orientation == JSplitPane.HORIZONTAL_SPLIT)
+					{
+						g.fillRect(getWidth() / 2, 0, 1, getHeight());
+					}
+					else
+					{
+						g.fillRect(0, getHeight() / 2, getWidth(), 1);
+					}
+				}
+			};
+			divider.setBorder(JBUI.Borders.empty());
+			return divider;
 		}
 	}
 }

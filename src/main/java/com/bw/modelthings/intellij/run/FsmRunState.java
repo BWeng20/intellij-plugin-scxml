@@ -11,9 +11,9 @@ import com.intellij.execution.configurations.CommandLineState;
 import com.intellij.execution.configurations.GeneralCommandLine;
 import com.intellij.execution.executors.DefaultDebugExecutor;
 import com.intellij.execution.process.ColoredProcessHandler;
-import com.intellij.execution.process.ProcessAdapter;
 import com.intellij.execution.process.ProcessEvent;
 import com.intellij.execution.process.ProcessHandler;
+import com.intellij.execution.process.ProcessListener;
 import com.intellij.execution.process.ProcessOutputTypes;
 import com.intellij.execution.process.ProcessTerminatedListener;
 import com.intellij.execution.runners.ExecutionEnvironment;
@@ -150,16 +150,26 @@ class FsmRunState extends CommandLineState
 		ExecutionResult result = super.execute(executor, runner);
 		String file = _configuration.getOptions()
 									.getFile();
-		TraceService.getInstance(_configuration.getProject())
-					.showProcess(_configuration.getName(), getAddress(), _token, result.getProcessHandler(),
-							file.isBlank() ? null : Path.of(file), _isDebug);
+		try
+		{
+			TraceService.getInstance(_configuration.getProject())
+						.showProcess(_configuration.getName(), getAddress(), _token, result.getProcessHandler(),
+								file.isBlank() ? null : Path.of(file), _isDebug);
+		}
+		catch (RuntimeException e)
+		{
+			// Without a console nobody could stop it.
+			result.getProcessHandler()
+				  .destroyProcess();
+			throw e;
+		}
 		return result;
 	}
 
 	/**
 	 * By default, ruFSM is built without the trace server.
 	 */
-	private static final class MissingFeatureListener extends ProcessAdapter
+	private static final class MissingFeatureListener implements ProcessListener
 	{
 		@Override
 		public void onTextAvailable(@NotNull ProcessEvent event, @NotNull Key outputType)

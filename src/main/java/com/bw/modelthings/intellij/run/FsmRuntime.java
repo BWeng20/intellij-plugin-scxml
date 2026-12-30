@@ -5,10 +5,8 @@ import com.bw.modelthings.intellij.settings.Configuration;
 import com.intellij.execution.ExecutionException;
 import com.intellij.execution.configurations.GeneralCommandLine;
 import com.intellij.execution.configurations.PathEnvironmentVariableUtil;
-import com.intellij.ide.plugins.IdeaPluginDescriptor;
-import com.intellij.ide.plugins.PluginManagerCore;
-import com.intellij.openapi.extensions.PluginId;
 import com.intellij.openapi.util.SystemInfo;
+import com.intellij.util.PathUtil;
 import com.intellij.util.SystemProperties;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -76,8 +74,6 @@ public enum FsmRuntime
 				}
 			};
 
-	private static final String PLUGIN_ID = "com.bw.idea.scxml";
-
 	/**
 	 * The trace server is not part of the default features.
 	 */
@@ -137,13 +133,10 @@ public enum FsmRuntime
 		Path folder;
 		if (settings._javaRuntime.isBlank())
 		{
-			IdeaPluginDescriptor plugin = PluginManagerCore.getPlugin(PluginId.getId(PLUGIN_ID));
-			if (plugin == null)
-			{
-				throw new ExecutionException("Unknown plugin " + PLUGIN_ID);
-			}
-			folder = plugin.getPluginPath()
-						   .resolve("runtime");
+			// Installed beside the folder "lib" of the plugin.
+			folder = Path.of(PathUtil.getJarPathForClass(FsmRuntime.class))
+						 .resolveSibling("../runtime")
+						 .normalize();
 		}
 		else
 		{
