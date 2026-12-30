@@ -1,49 +1,126 @@
+import java.time.Duration
+import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+
 plugins {
-    id("java")
-    id("org.jetbrains.kotlin.jvm") version "1.9.0"
-    id("org.jetbrains.intellij") version "1.15.0"
+    id 'java'
+    id 'org.jetbrains.intellij.platform' version '2.20.1'
 }
 
-group = "io.github.bweng20"
-version = "1.0-SNAPSHOT"
+group = 'io.github.bweng20'
+version = '1.1-SNAPSHOT'
 
 repositories {
     mavenCentral()
+    // For versions of javaFSM that are not published yet, installed by "publishToMavenLocal".
+    mavenLocal {
+        content {
+            includeGroup 'io.github.bweng20'
+        }
+    }
+    intellijPlatform {
+        defaultRepositories()
+    }
+}
+
+configurations {
+    // The program that executes FSMs. It runs in an own process, so it must not be part of the class path of the plugin.
+    fsmRuntime {
+        canBeConsumed = false
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+            attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+            attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements, LibraryElements.JAR))
+        }
+    }
+    runtimeClasspath {
+        // Part of the IDE
+        exclude group: 'org.slf4j'
+        exclude group: 'org.jetbrains', module: 'annotations'
+        // The IDE has its own look and feel.
+        exclude group: 'com.formdev'
+        // Only the converter for binary files, not used here.
+        exclude group: 'io.github.bweng20', module: 'javaFSM-minimal'
+    }
 }
 
 dependencies {
-    // implementation('xerces:xercesImpl:2.12.2')
-    implementation 'io.github.bweng20:jSVG:1.4'
+    // Document model and graphical editor
+    implementation "io.github.bweng20:javaFSM-editor:${javaFsmVersion}"
+    // User interface to monitor and control running FSMs
+    implementation "io.github.bweng20:javaFSM-traceClient:${javaFsmVersion}"
+
+    fsmRuntime "io.github.bweng20:javaFSM-traceServer:${javaFsmVersion}"
+
+    intellijPlatform {
+        create('IC', platformVersion)
+        testFramework(TestFrameworkType.Platform.INSTANCE)
+    }
+    testImplementation 'junit:junit:4.13.2'
 }
 
-// Configure Gradle IntelliJ Plugin
-// Read more: https://plugins.jetbrains.com/docs/intellij/tools-gradle-intellij-plugin.html
-intellij {
-    version.set("2022.2.5")
-    type.set("IC") // Target IDE Platform
-    plugins.set(["java", "java-i18n", "properties", "yaml", "maven", "xpath", "gradle"])
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
 }
 
-// Set the JVM compatibility versions
 tasks.withType(JavaCompile).configureEach {
-    sourceCompatibility = "17"
-    targetCompatibility = "17"
-}
-tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-    kotlinOptions.jvmTarget = "17"
+    options.encoding = 'UTF-8'
+    options.release = 21
 }
 
-patchPluginXml {
-    sinceBuild.set("222")
-    untilBuild.set("232.*")
+intellijPlatform {
+    instrumentCode = false
+    buildSearchableOptions = false
+    pluginConfiguration {
+        ideaVersion {
+            sinceBuild = '242'
+            untilBuild = provider { null }
+        }
+    }
+    pluginVerification {
+        ides {
+            if (project.hasProperty('localIde')) {
+                local(file(localIde))
+            } else {
+                recommended()
+            }
+        }
+    }
+    signing {
+        certificateChain = providers.environmentVariable('CERTIFICATE_CHAIN')
+        privateKey = providers.environmentVariable('PRIVATE_KEY')
+        password = providers.environmentVariable('PRIVATE_KEY_PASSWORD')
+    }
+    publishing {
+        token = providers.environmentVariable('PUBLISH_TOKEN')
+    }
 }
 
-signPlugin {
-    certificateChain.set(System.getenv("CERTIFICATE_CHAIN"))
-    privateKey.set(System.getenv("PRIVATE_KEY"))
-    password.set(System.getenv("PRIVATE_KEY_PASSWORD"))
+// Adds the runtime to the plugin, beside the folder "lib" that contains the class path.
+tasks.withType(org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask).configureEach {
+    from(configurations.fsmRuntime) {
+        into pluginName.map { "$it/runtime" }
+    }
 }
 
-publishPlugin {
-    token.set(System.getenv("PUBLISH_TOKEN"))
+if (project.hasProperty('localIde')) {
+    // Starts an installed IDE with the plugin, with its own settings.
+    intellijPlatformTesting.runIde.register('runLocalIde') {
+        localPath = file(localIde)
+    }
+}
+
+tasks.named('test') {
+    // E.g. an unexpected dialog would block forever.
+    timeout = Duration.ofMinutes(3)
+    systemProperty 'fsm.runtime', layout.buildDirectory.dir('test-runtime').get().asFile.path
+    // Tests with ruFSM are only executed if it is available.
+    systemProperty 'rufsm', providers.gradleProperty('rufsm').getOrElse('')
+    dependsOn 'copyTestRuntime'
+}
+
+tasks.register('copyTestRuntime', Sync) {
+    from configurations.fsmRuntime
+    into layout.buildDirectory.dir('test-runtime')
 }

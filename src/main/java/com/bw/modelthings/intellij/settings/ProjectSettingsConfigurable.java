@@ -1,32 +1,44 @@
 package com.bw.modelthings.intellij.settings;
 
 import com.bw.modelthings.intellij.ScXmlSdkBundle;
-import com.intellij.openapi.options.ConfigurationException;
-import com.intellij.openapi.ui.ComboBox;
+import com.intellij.openapi.options.Configurable;
+import com.intellij.openapi.project.Project;
 import com.intellij.ui.components.JBCheckBox;
+import com.intellij.ui.components.JBTextField;
 import com.intellij.util.ui.FormBuilder;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.JComponent;
 import javax.swing.JPanel;
+import java.io.File;
 
 /**
  * Configurable implementation for EP com.intellij.projectConfigurable
  */
-public class ProjectSettingsConfigurable implements com.intellij.openapi.options.Configurable
+public class ProjectSettingsConfigurable implements Configurable
 {
-	private com.intellij.openapi.project.Project _theProject;
+	private final Project _theProject;
+
+	private JPanel _editorComponent;
+	private JBCheckBox _antialiasing;
+	private JBCheckBox _fractionalMetrics;
+	private JBCheckBox _buffered;
+	private JBCheckBox _zoomByMouseWheel;
+	private JBTextField _includePaths;
+	private JBTextField _rustRuntime;
+	private JBTextField _javaRuntime;
+	private JBTextField _javaHome;
 
 	/**
 	 * Creates a new instance. Called by the framework.
 	 *
 	 * @param project The project.
 	 */
-	public ProjectSettingsConfigurable(com.intellij.openapi.project.Project project)
+	public ProjectSettingsConfigurable(@NotNull Project project)
 	{
 		_theProject = project;
 	}
-
 
 	@Override
 	public String getDisplayName()
@@ -34,93 +46,87 @@ public class ProjectSettingsConfigurable implements com.intellij.openapi.options
 		return "SCXML SDK";
 	}
 
-	private JPanel _editorComponent;
-	private JBCheckBox _antialiasing;
-	private JBCheckBox _fractionalMetrics;
-	private JBCheckBox _buffered;
-	private JBCheckBox _zoomByMouseWheel;
-
-	private ComboBox<EditorLayout> _editorLayout;
-
 	@Override
 	public @Nullable JComponent createComponent()
 	{
 		if (_editorComponent == null)
 		{
 			_antialiasing = new JBCheckBox(ScXmlSdkBundle.message("settings.antialiasing"));
-			_fractionalMetrics = new JBCheckBox("Fractional Metrics");
+			_fractionalMetrics = new JBCheckBox(ScXmlSdkBundle.message("settings.fractionalMetrics"));
 			_buffered = new JBCheckBox(ScXmlSdkBundle.message("settings.states.buffered"));
 			_zoomByMouseWheel = new JBCheckBox(ScXmlSdkBundle.message("settings.zoomByCtrlKey"));
-			_editorLayout = new ComboBox<>(EditorLayout.values());
-
+			_includePaths = new JBTextField();
+			_rustRuntime = createField("settings.rustRuntime.default");
+			_javaRuntime = createField("settings.javaRuntime.default");
+			_javaHome = createField("settings.javaHome.default");
 
 			_editorComponent = FormBuilder.createFormBuilder()
-										  .addLabeledComponent(ScXmlSdkBundle.message("settings.editorLayoutLabel"), _editorLayout, 1)
 										  .addComponent(_antialiasing, 1)
 										  .addComponent(_fractionalMetrics, 1)
 										  .addComponent(_buffered, 1)
 										  .addComponent(_zoomByMouseWheel, 1)
+										  .addLabeledComponent(ScXmlSdkBundle.message("settings.includePaths", File.pathSeparator), _includePaths, 1)
+										  .addSeparator()
+										  .addLabeledComponent(ScXmlSdkBundle.message("settings.rustRuntime"), _rustRuntime, 1)
+										  .addLabeledComponent(ScXmlSdkBundle.message("settings.javaRuntime"), _javaRuntime, 1)
+										  .addLabeledComponent(ScXmlSdkBundle.message("settings.javaHome"), _javaHome, 1)
 										  .addComponentFillVertically(new JPanel(), 0)
 										  .getPanel();
 		}
 		return _editorComponent;
 	}
 
-	@Override
-	public boolean isModified()
+	private static @NotNull JBTextField createField(@NotNull String hintKey)
 	{
-		PersistenceService service = _theProject.getService(PersistenceService.class);
-		if (service != null)
-		{
-			Configuration configuration = service.getState();
-			return configuration._buffered != _buffered.isSelected() ||
-					configuration._antialiasing != _antialiasing.isSelected() ||
-					configuration._fractionalMetrics != _fractionalMetrics.isSelected() ||
-					configuration._zoomByMetaMouseWheelEnabled != _zoomByMouseWheel.isSelected() ||
-					configuration._editorLayout != _editorLayout.getSelectedItem();
-		}
-		return false;
+		JBTextField field = new JBTextField();
+		field.getEmptyText()
+			 .setText(ScXmlSdkBundle.message(hintKey));
+		return field;
 	}
 
 	@Override
-	public void apply() throws ConfigurationException
+	public boolean isModified()
 	{
-		PersistenceService service = _theProject.getService(PersistenceService.class);
-		if (service == null)
-			throw new ConfigurationException("Persistence Service not available");
+		Configuration configuration = PersistenceService.getConfiguration(_theProject);
+		return configuration._buffered != _buffered.isSelected() ||
+				configuration._antialiasing != _antialiasing.isSelected() ||
+				configuration._fractionalMetrics != _fractionalMetrics.isSelected() ||
+				configuration._zoomByMetaMouseWheelEnabled != _zoomByMouseWheel.isSelected() ||
+				!configuration._includePaths.equals(_includePaths.getText()) ||
+				!configuration._rustRuntime.equals(_rustRuntime.getText()) ||
+				!configuration._javaRuntime.equals(_javaRuntime.getText()) ||
+				!configuration._javaHome.equals(_javaHome.getText());
+	}
 
-		if (isModified())
-		{
-			Configuration configuration = service.getState();
-			configuration._buffered = _buffered.isSelected();
-			configuration._antialiasing = _antialiasing.isSelected();
-			configuration._fractionalMetrics = _fractionalMetrics.isSelected();
-			configuration._zoomByMetaMouseWheelEnabled = _zoomByMouseWheel.isSelected();
-			configuration._editorLayout = (EditorLayout) _editorLayout.getSelectedItem();
+	@Override
+	public void apply()
+	{
+		Configuration configuration = PersistenceService.getConfiguration(_theProject);
+		configuration._buffered = _buffered.isSelected();
+		configuration._antialiasing = _antialiasing.isSelected();
+		configuration._fractionalMetrics = _fractionalMetrics.isSelected();
+		configuration._zoomByMetaMouseWheelEnabled = _zoomByMouseWheel.isSelected();
+		configuration._includePaths = _includePaths.getText();
+		configuration._rustRuntime = _rustRuntime.getText();
+		configuration._javaRuntime = _javaRuntime.getText();
+		configuration._javaHome = _javaHome.getText();
 
-			ChangeConfigurationNotifier publisher = _theProject.getMessageBus()
-															   .syncPublisher(ChangeConfigurationNotifier.CHANGE_CONFIG_TOPIC);
-			publisher.onChange(configuration);
-		}
+		_theProject.getMessageBus()
+				   .syncPublisher(ConfigurationListener.TOPIC)
+				   .configurationChanged(configuration);
 	}
 
 	@Override
 	public void reset()
 	{
-		PersistenceService service = _theProject.getService(PersistenceService.class);
-		if (service != null)
-		{
-			Configuration configuration = service.getState();
-			_buffered.setSelected(configuration._buffered);
-			_antialiasing.setSelected(configuration._antialiasing);
-			_fractionalMetrics.setSelected(configuration._fractionalMetrics);
-			_zoomByMouseWheel.setSelected(configuration._zoomByMetaMouseWheelEnabled);
-			_editorLayout.setSelectedItem(configuration._editorLayout);
-		}
-	}
-
-	@Override
-	public void cancel()
-	{
+		Configuration configuration = PersistenceService.getConfiguration(_theProject);
+		_buffered.setSelected(configuration._buffered);
+		_antialiasing.setSelected(configuration._antialiasing);
+		_fractionalMetrics.setSelected(configuration._fractionalMetrics);
+		_zoomByMouseWheel.setSelected(configuration._zoomByMetaMouseWheelEnabled);
+		_includePaths.setText(configuration._includePaths);
+		_rustRuntime.setText(configuration._rustRuntime);
+		_javaRuntime.setText(configuration._javaRuntime);
+		_javaHome.setText(configuration._javaHome);
 	}
 }

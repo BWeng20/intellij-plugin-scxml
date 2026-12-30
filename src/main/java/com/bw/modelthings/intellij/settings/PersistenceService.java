@@ -3,16 +3,16 @@ package com.bw.modelthings.intellij.settings;
 import com.intellij.openapi.components.PersistentStateComponent;
 import com.intellij.openapi.components.Service;
 import com.intellij.openapi.components.SettingsCategory;
+import com.intellij.openapi.components.State;
 import com.intellij.openapi.components.Storage;
 import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Persistence service. Used by Configuration to store settings.
  */
 @Service(Service.Level.PROJECT)
-@com.intellij.openapi.components.State(
+@State(
 		name = "com.bw.modelthings.intellij.settings.State",
 		storages = {@Storage("modelthingsScxmlSettings.xml")},
 		category = SettingsCategory.PLUGINS
@@ -21,21 +21,20 @@ public final class PersistenceService implements PersistentStateComponent<Config
 {
 	private Configuration _configuration = new Configuration();
 
-	private final Project _theProject;
-
 	/**
-	 * Creates a new Service, called by framework.
+	 * Gets the configuration of a project.
 	 *
-	 * @param project The project to create the service for.
+	 * @param project The project.
+	 * @return The configuration, changes are stored.
 	 */
-	public PersistenceService(Project project)
+	public static @NotNull Configuration getConfiguration(@NotNull Project project)
 	{
-		this._theProject = project;
+		return project.getService(PersistenceService.class)
+					  .getState();
 	}
 
-	@Nullable
 	@Override
-	public Configuration getState()
+	public @NotNull Configuration getState()
 	{
 		return _configuration;
 	}

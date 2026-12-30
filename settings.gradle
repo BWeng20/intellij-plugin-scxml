@@ -6,3 +6,9 @@ pluginManagement {
 }
 
 rootProject.name = "ModelThingsScxmlSdk"
+
+// If the sources of javaFSM are available, they are used instead of the published artifacts.
+def javaFsm = file(providers.gradleProperty('javaFsmPath').getOrElse('../javaFSM'))
+if (new File(javaFsm, 'settings.gradle').exists()) {
+    includeBuild(javaFsm)
+}

@@ -13,54 +13,55 @@
     <!-- Description of the plugin displayed on the Plugin Page and IDE Plugin Manager.
          Simple HTML elements (text formatting, paragraphs, and lists) can be added inside of <![CDATA[ ]]> tag.
          Guidelines: https://plugins.jetbrains.com/docs/marketplace/plugin-overview-page.html#plugin-description -->
-    <description><![CDATA[ A plugin full of cool model driven shit. ]]></description>
+    <description><![CDATA[
+    <p>Tools for state machines (Harel statecharts) in State Chart XML (SCXML):</p>
+    <ul>
+        <li>Graphical editor, side by side with the XML text.</li>
+        <li>Run configurations to execute state machines with javaFSM or ruFSM.</li>
+        <li>Trace window to monitor, test and debug running state machines, also of other programs.</li>
+    </ul>
+    ]]></description>
 
-    <!-- Product and plugin compatibility requirements.
+    <!-- Product and plugin compatibility requirements. Nothing specific for Java is used, so all IDEs are possible.
          Read more: https://plugins.jetbrains.com/docs/intellij/plugin-compatibility.html -->
     <depends>com.intellij.modules.platform</depends>
-    <depends>com.intellij.java</depends>
+    <depends>com.intellij.modules.lang</depends>
+    <depends>com.intellij.modules.xml</depends>
 
     <resource-bundle>messages.ScxmlSdkBundle</resource-bundle>
-
-    <applicationListeners>
-        <listener topic="com.intellij.ide.ui.LafManagerListener" class="com.bw.modelthings.intellij.editor.GraphLafManagerListener"/>
-    </applicationListeners>
 
     <!-- Extension points defined by the plugin.
          Read more: https://plugins.jetbrains.com/docs/intellij/plugin-extension-points.html -->
     <extensions defaultExtensionNs="com.intellij">
-        <standardResource url="http://berndwengenroth.de/GraphExtension/1.0" path="xsd/graph.xsd"/>
-        <standardResource url="http://www.w3.org/2005/07/scxml" path="xsd/scxml.xsd"/>
+        <!-- The schemas are part of the javaFSM editor. -->
+        <standardResource url="http://berndwengenroth.de/GraphExtension/1.0" path="schema/graph.xsd"/>
+        <standardResource url="http://www.w3.org/2005/07/scxml" path="schema/scxml.xsd"/>
+        <fileType name="XML" extensions="scxml"/>
+        <internalFileTemplate name="SCXML.scxml"/>
+
         <fileEditorProvider implementation="com.bw.modelthings.intellij.editor.ScxmlEditorProvider"/>
+        <externalAnnotator language="XML" implementationClass="com.bw.modelthings.intellij.editor.ScxmlAnnotator"/>
+
         <projectConfigurable
                 parentId="language"
                 instance="com.bw.modelthings.intellij.settings.ProjectSettingsConfigurable"
                 id="com.bw.idea.scxml.settings"
-                displayName="ScXML SDK"
+                displayName="SCXML SDK"
                 nonDefaultProject="true"/>
-        />
-        <fileType name="XML" extensions="scxml"/>
+
+        <configurationType implementation="com.bw.modelthings.intellij.run.FsmConfigurationType"/>
+        <programRunner implementation="com.bw.modelthings.intellij.run.FsmProgramRunner"/>
+        <runConfigurationProducer implementation="com.bw.modelthings.intellij.run.FsmConfigurationProducer$Java"/>
+        <runConfigurationProducer implementation="com.bw.modelthings.intellij.run.FsmConfigurationProducer$Rust"/>
+
+        <toolWindow id="FSM Trace" anchor="bottom" icon="com.bw.modelthings.intellij.Icons.STATE_MACHINE"
+                    factoryClass="com.bw.modelthings.intellij.trace.TraceToolWindowFactory"/>
     </extensions>
 
     <actions>
         <action id="Create.SCXML" class="com.bw.modelthings.intellij.actions.ScxmlNewFileAction" icon="com.bw.modelthings.intellij.Icons.SCXML">
             <add-to-group group-id="NewGroup"/>
         </action>
-        <group id="ScXMLPopupMenu">
-        </group>
-        <action
-                id="ScXmlEditor.SvgExport"
-                class="com.bw.modelthings.intellij.actions.ExportSVG"
-                icon="com.bw.modelthings.intellij.Icons.SCXML">
-            <add-to-group group-id="ScXMLPopupMenu" anchor="first"/>
-        </action>
-        <action
-                id="ScXmlEditor.DeleteState"
-                class="com.bw.modelthings.intellij.actions.DeleteState"
-                icon="com.bw.modelthings.intellij.Icons.SCXML">
-            <add-to-group group-id="ScXMLPopupMenu" />
-        </action>
     </actions>
-
 
 </idea-plugin>
