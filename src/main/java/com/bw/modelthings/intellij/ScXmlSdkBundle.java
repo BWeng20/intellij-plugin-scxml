@@ -18,7 +18,7 @@ public class ScXmlSdkBundle extends DynamicBundle
 	 */
 	private ScXmlSdkBundle()
 	{
-		super(PATH_TO_BUNDLE);
+		super(ScXmlSdkBundle.class, PATH_TO_BUNDLE);
 	}
 
 	/**

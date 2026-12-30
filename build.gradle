@@ -41,6 +41,10 @@ configurations {
         // Only the converter for binary files, not used here.
         exclude group: 'io.github.bweng20', module: 'javaFSM-minimal'
     }
+    testRuntimeClasspath {
+        // Tests have only one class path, the IDE needs its own version.
+        exclude group: 'com.fasterxml.jackson.core'
+    }
 }
 
 dependencies {
@@ -52,7 +56,8 @@ dependencies {
     fsmRuntime "io.github.bweng20:javaFSM-traceServer:${javaFsmVersion}"
 
     intellijPlatform {
-        create('IC', platformVersion)
+        intellijIdea(platformVersion)
+        bundledModule('intellij.platform.debugger')
         testFramework(TestFrameworkType.Platform.INSTANCE)
     }
     testImplementation 'junit:junit:4.13.2'
@@ -66,7 +71,7 @@ java {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 21
+    options.release = 25
 }
 
 intellijPlatform {
@@ -74,7 +79,7 @@ intellijPlatform {
     buildSearchableOptions = false
     pluginConfiguration {
         ideaVersion {
-            sinceBuild = '242'
+            sinceBuild = '263'
             untilBuild = provider { null }
         }
     }
@@ -119,6 +124,8 @@ tasks.named('test') {
     // Tests with ruFSM are only executed if it is available.
     systemProperty 'rufsm', providers.gradleProperty('rufsm').getOrElse('')
     dependsOn 'copyTestRuntime'
+    // The runtime is executed by the tests, but it is not part of the class path.
+    inputs.dir(layout.buildDirectory.dir('test-runtime')).withPropertyName('fsmRuntime').withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 tasks.register('copyTestRuntime', Sync) {

@@ -16,6 +16,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The programs that can execute FSMs. Both have the same options and the same trace protocol.
@@ -160,12 +162,29 @@ public enum FsmRuntime
 	private static @Nullable Path findCargoProgram(@NotNull String name)
 	{
 		String fileName = SystemInfo.isWindows ? name + ".exe" : name;
-		File file = PathEnvironmentVariableUtil.findInPath(fileName);
-		if (file != null)
+		List<String> folders = new ArrayList<>();
+		String path = PathEnvironmentVariableUtil.getPathVariableValue();
+		if (path != null)
 		{
-			return file.toPath();
+			folders.addAll(PathEnvironmentVariableUtil.getPathDirs(path));
 		}
-		Path program = Path.of(SystemProperties.getUserHome(), ".cargo", "bin", fileName);
-		return Files.isRegularFile(program) ? program : null;
+		folders.add(Path.of(SystemProperties.getUserHome(), ".cargo", "bin")
+						.toString());
+		for (String folder : folders)
+		{
+			try
+			{
+				Path program = Path.of(folder, fileName);
+				if (Files.isRegularFile(program) && Files.isExecutable(program))
+				{
+					return program;
+				}
+			}
+			catch (InvalidPathException e)
+			{
+				// The path of the system can contain anything.
+			}
+		}
+		return null;
 	}
 }

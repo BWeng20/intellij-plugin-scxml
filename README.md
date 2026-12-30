@@ -10,7 +10,7 @@ The plugin works together with two implementations of this pseudocode:
 + [javaFSM](https://github.com/BWeng20/javaFSM), a Java library. Its document model, graphical editor and trace client are used by this plugin.
 + [ruFSM](https://github.com/BWeng20/rFSM), written in Rust.
 
-The plugin needs an IDE of JetBrains, version 2024.2 or newer. Nothing specific for Java is used, so it doesn't depend on IntelliJ IDEA.
+The plugin needs an IDE of JetBrains, version 2026.3 or newer. Nothing specific for Java is used, so it doesn't depend on IntelliJ IDEA.
 
 ### Features
 
