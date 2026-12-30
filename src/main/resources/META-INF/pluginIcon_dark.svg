@@ -1,0 +1,12 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Transitions -->
+    <path stroke="#5FD47E" stroke-width="2.5" d="M 22,9 H 26 A 5,5 0 0 1 31,14 V 18"/>
+    <path fill="#5FD47E" d="M 26.5,17 H 35.5 L 31,23 Z"/>
+    <path stroke="#B4B8BF" stroke-width="2.5" d="M 18,31 H 14 A 5,5 0 0 1 9,26 V 22"/>
+    <path fill="#B4B8BF" d="M 4.5,23 H 13.5 L 9,17 Z"/>
+    <!-- States -->
+    <rect fill="#548AF7" x="2" y="2" width="21" height="14" rx="4"/>
+    <rect fill="#5FD47E" x="17" y="24" width="21" height="14" rx="4"/>
+    <!-- State names -->
+    <path stroke="#1E1F22" stroke-width="2" stroke-linecap="round" d="M 7.5,9 H 17.5 M 22.5,31 H 32.5"/>
+</svg>
