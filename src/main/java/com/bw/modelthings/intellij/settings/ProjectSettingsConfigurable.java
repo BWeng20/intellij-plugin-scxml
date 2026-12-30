@@ -23,6 +23,7 @@ public class ProjectSettingsConfigurable implements Configurable
 	private JPanel _editorComponent;
 	private JBCheckBox _antialiasing;
 	private JBCheckBox _fractionalMetrics;
+	private JBCheckBox _strokeControlPure;
 	private JBCheckBox _buffered;
 	private JBCheckBox _zoomByMouseWheel;
 	private JBTextField _includePaths;
@@ -53,6 +54,7 @@ public class ProjectSettingsConfigurable implements Configurable
 		{
 			_antialiasing = new JBCheckBox(ScXmlSdkBundle.message("settings.antialiasing"));
 			_fractionalMetrics = new JBCheckBox(ScXmlSdkBundle.message("settings.fractionalMetrics"));
+			_strokeControlPure = new JBCheckBox(ScXmlSdkBundle.message("settings.strokeControlPure"));
 			_buffered = new JBCheckBox(ScXmlSdkBundle.message("settings.states.buffered"));
 			_zoomByMouseWheel = new JBCheckBox(ScXmlSdkBundle.message("settings.zoomByCtrlKey"));
 			_includePaths = new JBTextField();
@@ -63,6 +65,7 @@ public class ProjectSettingsConfigurable implements Configurable
 			_editorComponent = FormBuilder.createFormBuilder()
 										  .addComponent(_antialiasing, 1)
 										  .addComponent(_fractionalMetrics, 1)
+										  .addComponent(_strokeControlPure, 1)
 										  .addComponent(_buffered, 1)
 										  .addComponent(_zoomByMouseWheel, 1)
 										  .addLabeledComponent(ScXmlSdkBundle.message("settings.includePaths", File.pathSeparator), _includePaths, 1)
@@ -91,6 +94,7 @@ public class ProjectSettingsConfigurable implements Configurable
 		return configuration._buffered != _buffered.isSelected() ||
 				configuration._antialiasing != _antialiasing.isSelected() ||
 				configuration._fractionalMetrics != _fractionalMetrics.isSelected() ||
+				configuration._strokeControlPure != _strokeControlPure.isSelected() ||
 				configuration._zoomByMetaMouseWheelEnabled != _zoomByMouseWheel.isSelected() ||
 				!configuration._includePaths.equals(_includePaths.getText()) ||
 				!configuration._rustRuntime.equals(_rustRuntime.getText()) ||
@@ -105,6 +109,7 @@ public class ProjectSettingsConfigurable implements Configurable
 		configuration._buffered = _buffered.isSelected();
 		configuration._antialiasing = _antialiasing.isSelected();
 		configuration._fractionalMetrics = _fractionalMetrics.isSelected();
+		configuration._strokeControlPure = _strokeControlPure.isSelected();
 		configuration._zoomByMetaMouseWheelEnabled = _zoomByMouseWheel.isSelected();
 		configuration._includePaths = _includePaths.getText();
 		configuration._rustRuntime = _rustRuntime.getText();
@@ -123,6 +128,7 @@ public class ProjectSettingsConfigurable implements Configurable
 		_buffered.setSelected(configuration._buffered);
 		_antialiasing.setSelected(configuration._antialiasing);
 		_fractionalMetrics.setSelected(configuration._fractionalMetrics);
+		_strokeControlPure.setSelected(configuration._strokeControlPure);
 		_zoomByMouseWheel.setSelected(configuration._zoomByMetaMouseWheelEnabled);
 		_includePaths.setText(configuration._includePaths);
 		_rustRuntime.setText(configuration._rustRuntime);

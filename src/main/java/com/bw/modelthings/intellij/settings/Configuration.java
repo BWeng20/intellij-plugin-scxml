@@ -1,5 +1,6 @@
 package com.bw.modelthings.intellij.settings;
 
+import com.bw.graph.GraphConfiguration;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -31,6 +32,11 @@ public class Configuration
 	 * Graph is shown with fractionalMetrics if true.
 	 */
 	public boolean _fractionalMetrics = true;
+
+	/**
+	 * Lines are drawn at their exact position if true, otherwise they are adjusted to the pixels.
+	 */
+	public boolean _strokeControlPure = true;
 
 	/**
 	 * Graph uses buffers to render elements.
@@ -70,6 +76,20 @@ public class Configuration
 	public @NotNull List<Path> getIncludePaths()
 	{
 		return parsePaths(_includePaths);
+	}
+
+	/**
+	 * Sets the options for drawing.
+	 *
+	 * @param graph The configuration of a diagram.
+	 */
+	public void applyTo(@NotNull GraphConfiguration graph)
+	{
+		graph.setAntialiasing(_antialiasing);
+		graph.setFractionalMetrics(_fractionalMetrics);
+		graph.setStrokeControlPure(_strokeControlPure);
+		graph._buffered = _buffered;
+		graph._zoomByMetaMouseWheelEnabled = _zoomByMetaMouseWheelEnabled;
 	}
 
 	/**

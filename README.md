@@ -56,8 +56,11 @@ rufsm -trace:port 4711 examples/TrafficLight.scxml
 
 #### Settings
 
-_Settings / Languages & Frameworks / SCXML SDK_ contains the options of the diagram, folders for included files and the locations of the runtimes.
+_Settings / Languages & Frameworks / SCXML SDK_ contains the drawing options of the diagrams, folders for included files and the locations of the runtimes.
 For ruFSM this can also be the folder of the Cargo project, it is then built before the start.
+
+_Settings / Editor / Color Scheme / SCXML_ contains the color of active states and transitions in the trace window. All other colors of the
+diagrams are the ones of the text editor.
 
 ### Build
 

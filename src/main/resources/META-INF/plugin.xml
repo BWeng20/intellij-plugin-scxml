@@ -56,6 +56,7 @@
 
         <toolWindow id="FSM Trace" anchor="bottom" icon="com.bw.modelthings.intellij.Icons.STATE_MACHINE"
                     factoryClass="com.bw.modelthings.intellij.trace.TraceToolWindowFactory"/>
+        <colorSettingsPage implementation="com.bw.modelthings.intellij.trace.TraceColorsPage"/>
     </extensions>
 
     <actions>

@@ -1,12 +1,17 @@
 package com.bw.modelthings.intellij.editor;
 
 import com.bw.fsm.editor.document.StateNode;
+import com.bw.graph.editor.GraphPane;
 import com.bw.modelthings.intellij.ScXmlSdkBundle;
+import com.bw.modelthings.intellij.settings.Configuration;
+import com.bw.modelthings.intellij.settings.PersistenceService;
+import com.bw.modelthings.intellij.settings.ProjectSettingsConfigurable;
 import com.intellij.codeInsight.daemon.impl.HighlightInfo;
 import com.intellij.lang.annotation.HighlightSeverity;
 import com.intellij.openapi.command.WriteCommandAction;
 import com.intellij.openapi.command.undo.UndoManager;
 import com.intellij.openapi.editor.Document;
+import com.intellij.openapi.extensions.ExtensionPointName;
 import com.intellij.openapi.fileEditor.FileEditorProvider;
 import com.intellij.openapi.fileEditor.TextEditorWithPreview;
 import com.intellij.openapi.ui.Messages;
@@ -16,7 +21,13 @@ import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.testFramework.PlatformTestUtil;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
+import com.intellij.ui.components.JBCheckBox;
+import com.intellij.util.ui.UIUtil;
 
+import javax.swing.JComponent;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -35,6 +46,8 @@ public class ScxmlGraphEditorTest extends BasePlatformTestCase
 			</scxml>
 			""";
 
+	private static final ExtensionPointName<FileEditorProvider> PROVIDERS = ExtensionPointName.create("com.intellij.fileEditorProvider");
+
 	private TextEditorWithPreview _editor;
 	private ScxmlGraphEditor _graphEditor;
 	private Document _document;
@@ -44,10 +57,12 @@ public class ScxmlGraphEditorTest extends BasePlatformTestCase
 		VirtualFile file = myFixture.configureByText("test.scxml", text)
 									.getVirtualFile();
 		// The manager of the test framework ignores all providers.
-		FileEditorProvider provider = FileEditorProvider.EP_FILE_EDITOR_PROVIDER.findExtensionOrFail(ScxmlEditorProvider.class);
+		FileEditorProvider provider = PROVIDERS.findExtensionOrFail(ScxmlEditorProvider.class);
 		assertTrue(provider.accept(getProject(), file));
 		_editor = assertInstanceOf(provider.createEditor(getProject(), file), TextEditorWithPreview.class);
 		Disposer.register(getTestRootDisposable(), _editor);
+		// The editor creates parts of its user interface later, this fails if it is already closed.
+		PlatformTestUtil.dispatchAllInvocationEventsInIdeEventQueue();
 		_graphEditor = assertInstanceOf(_editor.getPreviewEditor(), ScxmlGraphEditor.class);
 		_document = _editor.getEditor()
 						   .getDocument();
@@ -136,6 +151,45 @@ public class ScxmlGraphEditorTest extends BasePlatformTestCase
 		StateNode root = _graphEditor.getScxml()
 									 .getRoot();
 		assertSize(2, root.getChildren());
+	}
+
+	private Object getStrokeControl()
+	{
+		Graphics2D g2 = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB).createGraphics();
+		UIUtil.findComponentOfType(_graphEditor.getComponent(), GraphPane.class)
+			  .getGraphConfiguration()
+			  .initGraphics(g2);
+		g2.dispose();
+		return g2.getRenderingHint(RenderingHints.KEY_STROKE_CONTROL);
+	}
+
+	public void testStrokeControlCanBeChanged()
+	{
+		open(TEXT);
+		assertEquals(RenderingHints.VALUE_STROKE_PURE, getStrokeControl());
+		ProjectSettingsConfigurable settings = new ProjectSettingsConfigurable(getProject());
+		try
+		{
+			JComponent component = settings.createComponent();
+			settings.reset();
+			assertFalse(settings.isModified());
+			UIUtil.findComponentsOfType(component, JBCheckBox.class)
+				  .stream()
+				  .filter(box -> ScXmlSdkBundle.message("settings.strokeControlPure")
+											   .equals(box.getText()))
+				  .findFirst()
+				  .orElseThrow()
+				  .setSelected(false);
+			assertTrue(settings.isModified());
+			settings.apply();
+			assertFalse(settings.isModified());
+			assertEquals(RenderingHints.VALUE_STROKE_NORMALIZE, getStrokeControl());
+		}
+		finally
+		{
+			getProject().getService(PersistenceService.class)
+						.loadState(new Configuration());
+		}
 	}
 
 	public void testProblemsAreShownInText()

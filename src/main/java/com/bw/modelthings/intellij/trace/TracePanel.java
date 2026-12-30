@@ -1,7 +1,10 @@
 package com.bw.modelthings.intellij.trace;
 
 import com.bw.fsm.ui.TraceClient;
+import com.bw.fsm.ui.chart.ChartPane;
 import com.bw.modelthings.intellij.ScXmlSdkBundle;
+import com.bw.modelthings.intellij.settings.ConfigurationListener;
+import com.bw.modelthings.intellij.settings.PersistenceService;
 import com.intellij.icons.AllIcons;
 import com.intellij.execution.process.ProcessHandler;
 import com.intellij.openapi.Disposable;
@@ -10,6 +13,9 @@ import com.intellij.openapi.actionSystem.ActionToolbar;
 import com.intellij.openapi.actionSystem.ActionUpdateThread;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.DefaultActionGroup;
+import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.editor.colors.EditorColorsManager;
+import com.intellij.openapi.editor.colors.EditorColorsScheme;
 import com.intellij.openapi.fileEditor.FileDocumentManager;
 import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.project.DumbAwareAction;
@@ -61,6 +67,14 @@ class TracePanel extends SimpleToolWindowPanel implements Disposable
 		_process = process;
 		_file = file;
 		_client = new TraceClient(process == null);
+		updateDiagram();
+		ApplicationManager.getApplication()
+						  .getMessageBus()
+						  .connect(this)
+						  .subscribe(EditorColorsManager.TOPIC, scheme -> updateDiagram());
+		project.getMessageBus()
+			   .connect(this)
+			   .subscribe(ConfigurationListener.TOPIC, (ConfigurationListener) config -> updateDiagram());
 
 		DefaultActionGroup actions = new DefaultActionGroup();
 		actions.add(new TraceAction("trace.start", AllIcons.Actions.Restart, this::startFile,
@@ -84,6 +98,21 @@ class TracePanel extends SimpleToolWindowPanel implements Disposable
 		JBScrollPane scrollPane = new JBScrollPane(new ClientView(_client));
 		scrollPane.setBorder(JBUI.Borders.empty());
 		setContent(scrollPane);
+	}
+
+	/**
+	 * Uses the same colors and options as the graphical editor.
+	 */
+	private void updateDiagram()
+	{
+		ChartPane chart = _client.getChartPane();
+		EditorColorsScheme scheme = EditorColorsManager.getInstance()
+													   .getGlobalScheme();
+		PersistenceService.getConfiguration(_theProject)
+						  .applyTo(chart.getGraphConfiguration());
+		chart.setBackground(scheme.getDefaultBackground());
+		chart.setForeground(scheme.getDefaultForeground());
+		chart.setActiveColor(TraceColorsPage.getActiveColor());
 	}
 
 	/**

@@ -163,23 +163,15 @@ public class ScxmlGraphEditor extends UserDataHolderBase implements FileEditor
 						  .connect(this)
 						  .subscribe(EditorColorsManager.TOPIC, (EditorColorsListener) scheme -> updateColors());
 
-		applyConfiguration(PersistenceService.getConfiguration(project));
+		PersistenceService.getConfiguration(project)
+						  .applyTo(_graph.getGraphConfiguration());
 		updateColors();
 		updateGraph();
 	}
 
-	private void applyConfiguration(@NotNull Configuration config)
-	{
-		var graphConfig = _graph.getGraphConfiguration();
-		graphConfig.setAntialiasing(config._antialiasing);
-		graphConfig.setFractionalMetrics(config._fractionalMetrics);
-		graphConfig._buffered = config._buffered;
-		graphConfig._zoomByMetaMouseWheelEnabled = config._zoomByMetaMouseWheelEnabled;
-	}
-
 	private void configurationChanged(@NotNull Configuration config)
 	{
-		applyConfiguration(config);
+		config.applyTo(_graph.getGraphConfiguration());
 		// The include paths have possibly changed.
 		updateGraph();
 	}
