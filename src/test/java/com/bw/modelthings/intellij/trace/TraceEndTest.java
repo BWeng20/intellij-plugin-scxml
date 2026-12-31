@@ -63,7 +63,7 @@ public class TraceEndTest extends BasePlatformTestCase
 	{
 		Files.writeString(_file, TEXT.formatted(event, target));
 		_process = new OSProcessHandler(FsmRuntime.JAVA.createCommandLine(RuntimeSettings.getInstance(), List.of(_file.toString())));
-		TracePanel panel = new TracePanel(getProject(), _process, _file, List.of());
+		TracePanel panel = new TracePanel(getProject(), _process, _file, "", List.of());
 		Disposer.register(getTestRootDisposable(), panel);
 		panel.watchProcess(DefaultRunExecutor.getRunExecutorInstance());
 		assertNull(UIUtil.findComponentOfType(panel, EditorNotificationPanel.class));

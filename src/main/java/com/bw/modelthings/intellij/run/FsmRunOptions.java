@@ -11,6 +11,7 @@ import org.jetbrains.annotations.Nullable;
 public class FsmRunOptions extends LocatableRunConfigurationOptions
 {
 	private final StoredProperty<String> _file = string("").provideDelegate(this, "file");
+	private final StoredProperty<String> _runName = string("").provideDelegate(this, "runName");
 	private final StoredProperty<String> _includePaths = string("").provideDelegate(this, "includePaths");
 	private final StoredProperty<Integer> _tracePort = property(0).provideDelegate(this, "tracePort");
 	private final StoredProperty<String> _token = string("").provideDelegate(this, "token");
@@ -37,6 +38,22 @@ public class FsmRunOptions extends LocatableRunConfigurationOptions
 	public void setFile(@Nullable String file)
 	{
 		_file.setValue(this, file);
+	}
+
+	/**
+	 * Gets the name of the run, can be empty.
+	 */
+	public @NotNull String getRunName()
+	{
+		return get(_runName);
+	}
+
+	/**
+	 * Sets the name of the run. Other programs can use it to send events.
+	 */
+	public void setRunName(@Nullable String name)
+	{
+		_runName.setValue(this, name);
 	}
 
 	/**

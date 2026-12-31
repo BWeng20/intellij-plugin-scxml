@@ -149,7 +149,8 @@ class FsmRunState extends CommandLineState
 		if (!isDebug && !options.getFile()
 								.isBlank())
 		{
-			arguments.add(options.getFile());
+			arguments.add(options.getRunName()
+								 .isBlank() ? options.getFile() : options.getRunName() + "=" + options.getFile());
 		}
 		return arguments;
 	}
@@ -164,7 +165,7 @@ class FsmRunState extends CommandLineState
 		{
 			TraceService.getInstance(_configuration.getProject())
 						.showProcess(_configuration.getName(), getAddress(), _token, result.getProcessHandler(), executor,
-								file.isBlank() ? null : Path.of(file),
+								file.isBlank() ? null : Path.of(file), options.getRunName(),
 								getIncludePaths(options, PersistenceService.getConfiguration(_configuration.getProject())), _isDebug);
 		}
 		catch (RuntimeException e)

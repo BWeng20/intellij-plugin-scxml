@@ -21,7 +21,11 @@ The plugin needs an IDE of JetBrains, version 2026.3 or newer.
 `.scxml` files are shown as text and diagram, side by side. Both show the same document: changes of the diagram are written to the text and can be
 undone as usual, changes of the text are shown by the diagram. As long as the text has errors, the last correct diagram is shown and can't be changed.
 
-The text is validated by the XML Schema of SCXML. Additional problems, e.g. unknown targets, are shown as warnings.
+If the cursor of the text is moved, the diagram shows and selects the state or transition at this position. If a state or transition is selected in the
+diagram, the cursor moves to its start.
+
+The text is validated by the XML Schema of SCXML. Additional problems are shown as errors if they prevent the start, e.g. unknown targets, otherwise
+as warnings.
 
 The layout is stored in the SCXML file, in elements and attributes of an own namespace. They are ignored by the runtimes.
 
@@ -36,6 +40,9 @@ created manually. The runtime is an own process, it is stopped by the _Stop_ but
 | End           | Together with the state machine     | Only by _Stop_, so changed versions of the file can be tested without restart |
 | Trace server  | Token only if specified             | Always with a token, a random one if none is specified                       |
 
+The run configuration can define a name for the run. The trace window shows it, and _Start File_ keeps it. If the additional options contain
+`-ws:port <number>`, other programs can use the name to send events, e.g. to `ws://127.0.0.1:5600/<name>`.
+
 In both modes, the trace server can only be reached from the same computer. There are no breakpoints, but the trace window can pause sessions and
 execute them step by step.
 
@@ -49,7 +56,7 @@ cargo install ruFsm --features TraceServer,WebSocketEventIOProcessor
 #### Trace Window
 
 The tool window _FSM Trace_ has a tab for each started runtime. It shows sessions, active states and traces, sends events, evaluates expressions,
-and executes sessions step by step. _Start File_ in the toolbar uploads the current version of the file and replaces the running one. If the
+and executes sessions step by step. _Start File_ in the toolbar starts the current version of the file and replaces the running one. If the
 program ends, the tab shows whether it was stopped or has failed, with a link to its console.
 
 _Overview_ shows all levels of the FSM at once, _Editor Layout_ the diagram as in the editor, but read-only and with the active states. By default it

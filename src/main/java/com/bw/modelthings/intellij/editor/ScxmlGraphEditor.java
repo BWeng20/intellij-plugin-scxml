@@ -29,6 +29,8 @@ import com.intellij.openapi.editor.ScrollType;
 import com.intellij.openapi.editor.colors.EditorColorsListener;
 import com.intellij.openapi.editor.colors.EditorColorsManager;
 import com.intellij.openapi.editor.colors.EditorColorsScheme;
+import com.intellij.openapi.editor.event.CaretEvent;
+import com.intellij.openapi.editor.event.CaretListener;
 import com.intellij.openapi.editor.event.DocumentEvent;
 import com.intellij.openapi.editor.event.DocumentListener;
 import com.intellij.openapi.fileChooser.FileChooserFactory;
@@ -79,6 +81,7 @@ public class ScxmlGraphEditor extends UserDataHolderBase implements FileEditor
 	 * Delay until a change of the text is shown by the diagram.
 	 */
 	private static final int UPDATE_DELAY_MS = 300;
+	private static final int CARET_DELAY_MS = 100;
 
 	private final Project _theProject;
 	private final VirtualFile _file;
@@ -96,6 +99,7 @@ public class ScxmlGraphEditor extends UserDataHolderBase implements FileEditor
 	private final ProblemList _problems;
 	private final ActionToolbar _toolbar;
 	private final Alarm _alarm = new Alarm(Alarm.ThreadToUse.SWING_THREAD, this);
+	private final Alarm _caretAlarm = new Alarm(Alarm.ThreadToUse.SWING_THREAD, this);
 
 	/**
 	 * The content of the diagram or null if the text was never correct.
@@ -158,6 +162,16 @@ public class ScxmlGraphEditor extends UserDataHolderBase implements FileEditor
 			}
 		}, this);
 
+		_textEditor.getCaretModel()
+				   .addCaretListener(new CaretListener()
+				   {
+					   @Override
+					   public void caretPositionChanged(@NotNull CaretEvent event)
+					   {
+						   _caretAlarm.cancelAllRequests();
+						   _caretAlarm.addRequest(() -> followCaret(), CARET_DELAY_MS, ModalityState.any());
+					   }
+				   }, this);
 		MessageBusConnection projectBus = project.getMessageBus()
 												 .connect(this);
 		projectBus.subscribe(ConfigurationListener.TOPIC, (ConfigurationListener) this::configurationChanged);
@@ -206,6 +220,7 @@ public class ScxmlGraphEditor extends UserDataHolderBase implements FileEditor
 			_error = null;
 			_graph.updateDocument(_scxml);
 			_problems.setProblems(ScxmlChecker.check(_scxml));
+			followCaret();
 		}
 		catch (DocumentException e)
 		{
@@ -217,6 +232,31 @@ public class ScxmlGraphEditor extends UserDataHolderBase implements FileEditor
 		_graph.setVisible(_scxml != null);
 		_toolbar.updateActionsAsync();
 		_component.revalidate();
+	}
+
+	/**
+	 * Selects the element at the caret, but only if the user works with the text. Changes of the diagram also move the caret.
+	 */
+	private void followCaret()
+	{
+		if (!_textEditor.isDisposed() && _textEditor.getContentComponent()
+													.hasFocus())
+		{
+			selectAtCaret();
+		}
+	}
+
+	/**
+	 * Selects the state or transition at the caret. Ignored as long as the diagram doesn't show the current text.
+	 */
+	void selectAtCaret()
+	{
+		if (_scxml != null && _error == null && _document.getText()
+														 .equals(_scxml.getText()))
+		{
+			_graph.selectAt(_textEditor.getCaretModel()
+									   .getOffset());
+		}
 	}
 
 	private @NotNull ScxmlDocument parse(@NotNull String text) throws DocumentException

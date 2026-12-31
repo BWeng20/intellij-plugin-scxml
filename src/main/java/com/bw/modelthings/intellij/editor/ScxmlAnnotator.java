@@ -40,7 +40,7 @@ public class ScxmlAnnotator extends ExternalAnnotator<ScxmlAnnotator.Input, List
 	 * @param range   The start tag with the problem.
 	 * @param message The description.
 	 */
-	public record Warning(@NotNull TextRange range, @NotNull String message)
+	public record Warning(@NotNull TextRange range, @NotNull String message, @NotNull HighlightSeverity severity)
 	{
 	}
 
@@ -78,7 +78,9 @@ public class ScxmlAnnotator extends ExternalAnnotator<ScxmlAnnotator.Input, List
 	private static @NotNull Warning createWarning(@NotNull Problem problem)
 	{
 		var range = problem.getTextRange();
-		return new Warning(new TextRange(range.start(), range.end()), problem.message());
+		return new Warning(new TextRange(range.start(), range.end()), problem.message(),
+				// Errors prevent the start.
+				problem.isError() ? HighlightSeverity.ERROR : HighlightSeverity.WARNING);
 	}
 
 	@Override
@@ -90,7 +92,7 @@ public class ScxmlAnnotator extends ExternalAnnotator<ScxmlAnnotator.Input, List
 						.isEmpty() && warning.range()
 											 .getEndOffset() <= file.getTextLength())
 			{
-				holder.newAnnotation(HighlightSeverity.WARNING, warning.message())
+				holder.newAnnotation(warning.severity(), warning.message())
 					  .range(warning.range())
 					  .create();
 			}

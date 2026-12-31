@@ -1,6 +1,7 @@
 package com.bw.modelthings.intellij.editor;
 
 import com.bw.fsm.editor.document.StateNode;
+import com.bw.fsm.editor.view.StateVisual;
 import com.bw.graph.editor.GraphPane;
 import com.bw.modelthings.intellij.Icons;
 import com.bw.modelthings.intellij.ScXmlSdkBundle;
@@ -20,6 +21,7 @@ import com.intellij.openapi.actionSystem.Presentation;
 import com.intellij.openapi.actionSystem.ex.ActionUtil;
 import com.intellij.openapi.command.WriteCommandAction;
 import com.intellij.openapi.command.undo.UndoManager;
+import com.intellij.openapi.editor.CaretModel;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.extensions.ExtensionPointName;
 import com.intellij.openapi.fileEditor.FileEditorProvider;
@@ -116,6 +118,38 @@ public class ScxmlGraphEditorTest extends BasePlatformTestCase
 		undoManager.redo(_editor);
 		assertEquals(changed, _document.getText());
 		waitForState("b", false);
+	}
+
+	private String getSelectedState()
+	{
+		return _graphEditor.getGraph()
+						   .getGraphPane()
+						   .getSelectedVisual() instanceof StateVisual visual ? visual.getState()
+																					  .getId() : null;
+	}
+
+	public void testStateAtCaretIsSelected()
+	{
+		open(TEXT);
+		CaretModel caret = _editor.getEditor()
+								  .getCaretModel();
+		int offset = TEXT.indexOf("id=\"b\"") + 4;
+		caret.moveToOffset(offset);
+		_graphEditor.selectAtCaret();
+		assertEquals("b", getSelectedState());
+		// The caret must not jump to the start of the state.
+		assertEquals(offset, caret.getOffset());
+
+		// The diagram doesn't know this text yet, so the positions are different.
+		setText(TEXT.replace("<!-- comment -->", ""));
+		caret.moveToOffset(TEXT.indexOf("<state id=\"a\"") + 5);
+		_graphEditor.selectAtCaret();
+		assertEquals("b", getSelectedState());
+		_graphEditor.updateGraph();
+		caret.moveToOffset(_document.getText()
+									.indexOf("id=\"a\""));
+		_graphEditor.selectAtCaret();
+		assertEquals("a", getSelectedState());
 	}
 
 	public void testChangeOfTextIsShown()
@@ -301,12 +335,21 @@ public class ScxmlGraphEditorTest extends BasePlatformTestCase
 	public void testProblemsAreShownInText()
 	{
 		myFixture.configureByText("test.scxml", TEXT.replace("target=\"b\"", "target=\"unknown\""));
+		// It prevents the start.
+		List<String> errors = myFixture.doHighlighting(HighlightSeverity.ERROR)
+									   .stream()
+									   .map(HighlightInfo::getDescription)
+									   .toList();
+		assertTrue(errors.toString(), errors.stream()
+											.anyMatch(text -> text != null && text.contains("unknown")));
+		myFixture.configureByText("test1.scxml", TEXT.replace(" target=\"b\"", ""));
+		assertEmpty(myFixture.doHighlighting(HighlightSeverity.ERROR));
 		List<String> warnings = myFixture.doHighlighting(HighlightSeverity.WARNING)
 										 .stream()
 										 .map(HighlightInfo::getDescription)
 										 .toList();
 		assertTrue(warnings.toString(), warnings.stream()
-												.anyMatch(text -> text != null && text.contains("unknown")));
+												.anyMatch(text -> text != null && text.contains("reached")));
 		myFixture.configureByText("test2.scxml", TEXT);
 		// The schemas are found and accept the file.
 		assertEmpty(myFixture.doHighlighting(HighlightSeverity.WARNING));

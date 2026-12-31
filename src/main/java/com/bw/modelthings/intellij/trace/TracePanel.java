@@ -67,6 +67,7 @@ class TracePanel extends SimpleToolWindowPanel implements Disposable
 	private final TraceClient _client;
 	private final @Nullable ProcessHandler _process;
 	private final @Nullable Path _file;
+	private final String _runName;
 	private final JPanel _notification = new JPanel(new BorderLayout());
 
 	/**
@@ -75,14 +76,17 @@ class TracePanel extends SimpleToolWindowPanel implements Disposable
 	 * @param project      The project.
 	 * @param process      The process if it was started by the IDE. Without it, the user has to enter the address.
 	 * @param file         The file to start or null to use the one of the current editor.
+	 * @param runName      The name of the run if a file is started, can be empty.
 	 * @param includePaths The folders to search for included files.
 	 */
-	TracePanel(@NotNull Project project, @Nullable ProcessHandler process, @Nullable Path file, @NotNull List<Path> includePaths)
+	TracePanel(@NotNull Project project, @Nullable ProcessHandler process, @Nullable Path file, @NotNull String runName,
+			   @NotNull List<Path> includePaths)
 	{
 		super(false, true);
 		_theProject = project;
 		_process = process;
 		_file = file;
+		_runName = runName;
 		_client = new TraceClient(process == null);
 		_client.setIncludePaths(includePaths);
 		PropertiesComponent properties = PropertiesComponent.getInstance(project);
@@ -250,7 +254,7 @@ class TracePanel extends SimpleToolWindowPanel implements Disposable
 		{
 			FileDocumentManager.getInstance()
 							   .saveAllDocuments();
-			_client.uploadAndStart(file, "");
+			_client.uploadAndStart(file, _runName, "");
 		}
 	}
 

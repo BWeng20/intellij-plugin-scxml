@@ -78,7 +78,7 @@ public class TraceColorsTest extends BasePlatformTestCase
 		Color defaultColor = TraceColorsPage.getActiveColor();
 		assertNotNull(defaultColor);
 
-		TracePanel panel = new TracePanel(getProject(), null, null, List.of());
+		TracePanel panel = new TracePanel(getProject(), null, null, "", List.of());
 		Disposer.register(getTestRootDisposable(), panel);
 		ChartPane chart = UIUtil.findComponentOfType(panel.getClient(), ChartPane.class);
 		assertNotNull(chart);
@@ -113,7 +113,7 @@ public class TraceColorsTest extends BasePlatformTestCase
 
 	public void testOpenWindowUsesDrawingOptions()
 	{
-		TracePanel panel = new TracePanel(getProject(), null, null, List.of());
+		TracePanel panel = new TracePanel(getProject(), null, null, "", List.of());
 		Disposer.register(getTestRootDisposable(), panel);
 		List<GraphConfiguration> graphs = panel.getClient()
 											   .getDiagram()
@@ -148,7 +148,7 @@ public class TraceColorsTest extends BasePlatformTestCase
 
 	private DiagramPanel createDiagram()
 	{
-		TracePanel panel = new TracePanel(getProject(), null, null, List.of());
+		TracePanel panel = new TracePanel(getProject(), null, null, "", List.of());
 		Disposer.register(getTestRootDisposable(), panel);
 		return panel.getClient()
 					.getDiagram();

@@ -16,12 +16,18 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.util.regex.Pattern;
 
 /**
  * Executes an FSM in an own process. Without a file, the process waits for FSMs that are started by the trace window.
  */
 public class FsmRunConfiguration extends LocatableConfigurationBase<FsmRunOptions>
 {
+	/**
+	 * Both runtimes accept the same names.
+	 */
+	private static final Pattern RUN_NAME = Pattern.compile("[\\p{L}\\p{N}_.-]*");
+
 	private final FsmRuntime _runtime;
 
 	FsmRunConfiguration(@NotNull Project project, @NotNull ConfigurationFactory factory, @NotNull FsmRuntime runtime)
@@ -57,6 +63,12 @@ public class FsmRunConfiguration extends LocatableConfigurationBase<FsmRunOption
 		if (!file.isBlank() && !new File(file).isFile())
 		{
 			throw new RuntimeConfigurationError(ScXmlSdkBundle.message("run.error.file", file));
+		}
+		String name = getOptions().getRunName();
+		if (!RUN_NAME.matcher(name)
+					 .matches())
+		{
+			throw new RuntimeConfigurationError(ScXmlSdkBundle.message("run.error.name", name));
 		}
 	}
 

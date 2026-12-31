@@ -9,6 +9,7 @@ import com.intellij.execution.executors.DefaultDebugExecutor;
 import com.intellij.execution.executors.DefaultRunExecutor;
 import com.intellij.execution.process.CapturingProcessAdapter;
 import com.intellij.execution.process.OSProcessHandler;
+import com.intellij.execution.configurations.RuntimeConfigurationException;
 import com.intellij.execution.runners.ExecutionEnvironment;
 import com.intellij.execution.runners.ExecutionEnvironmentBuilder;
 import com.intellij.openapi.util.JDOMUtil;
@@ -16,8 +17,10 @@ import com.intellij.psi.PsiFile;
 import com.intellij.testFramework.PlatformTestUtil;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 import com.intellij.util.execution.ParametersListUtil;
+import com.intellij.util.ui.UIUtil;
 import org.jdom.Element;
 
+import javax.swing.JLabel;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -92,11 +95,31 @@ public class FsmRunTest extends BasePlatformTestCase
 				ParametersListUtil.join(FsmRunState.createArguments(options, new Configuration(), true, 1234, "t")));
 	}
 
+	public void testNameOfRun() throws Exception
+	{
+		FsmRunConfiguration configuration = createConfiguration(FsmRuntime.JAVA);
+		FsmRunOptions options = configuration.getOptions();
+		options.setRunName("b\u00e4r_1.a-b");
+		configuration.checkConfiguration();
+		assertEquals("b\u00e4r_1.a-b=" + _file, FsmRunState.createArguments(options, new Configuration(), false, 1234, "")
+															  .getLast());
+		assertFalse(FsmRunState.createArguments(options, new Configuration(), true, 1234, "")
+							   .toString()
+							   .contains("b\u00e4r"));
+		for (String wrong : List.of("a b", "a=b", "a/b"))
+		{
+			options.setRunName(wrong);
+			assertThrows(RuntimeConfigurationException.class, configuration::checkConfiguration);
+		}
+	}
+
 	public void testConfigurationIsStored() throws Exception
 	{
 		FsmRunConfiguration configuration = createConfiguration(FsmRuntime.RUST);
 		configuration.getOptions()
 					 .setTracePort(4711);
+		configuration.getOptions()
+					 .setRunName("demo");
 		assertTrue(configuration.getName(), configuration.getName()
 														 .endsWith(" (ruFSM)"));
 		configuration.checkConfiguration();
@@ -111,6 +134,8 @@ public class FsmRunTest extends BasePlatformTestCase
 																	.getFile());
 		assertEquals(4711, copy.getOptions()
 							   .getTracePort());
+		assertEquals("demo", copy.getOptions()
+								 .getRunName());
 	}
 
 	public void testContextMenuCreatesConfigurations()
@@ -156,6 +181,8 @@ public class FsmRunTest extends BasePlatformTestCase
 			return;
 		}
 		FsmRunConfiguration configuration = createConfiguration(runtime);
+		configuration.getOptions()
+					 .setRunName("demo");
 		ExecutionEnvironment environment = new ExecutionEnvironmentBuilder(getProject(), executor).runProfile(configuration)
 																								  .runner(new FsmProgramRunner())
 																								  .build();
@@ -168,18 +195,23 @@ public class FsmRunTest extends BasePlatformTestCase
 		TraceClient client = new TraceClient(false);
 		try
 		{
-			client.connectWhenAvailable(state.getAddress(), state.getToken(), isDebug ? () -> client.uploadAndStart(_file, "") : null);
+			client.connectWhenAvailable(state.getAddress(), state.getToken(), isDebug ? () -> client.uploadAndStart(_file, "demo", "") : null);
 			waitFor(output, () -> client.isReady() && output.getOutput()
 															.getStdout()
 															.contains("Enter <first>"));
 			// A new version replaces the running one.
 			Files.writeString(_file, TEXT.replace("\"first\"", "\"second\""));
-			client.uploadAndStart(_file, "");
+			client.uploadAndStart(_file, "demo", "");
 			waitFor(output, () -> output.getOutput()
 										.getStdout()
 										.contains("Exit <first>") && output.getOutput()
 																		   .getStdout()
 																		   .contains("Enter <second>"));
+			// It still has its name.
+			waitFor(output, () -> UIUtil.findComponentsOfType(client, JLabel.class)
+										.stream()
+										.anyMatch(label -> label.getText() != null && label.getText()
+																							.matches("Run #\\d+ demo \\(.*")));
 			assertFalse(handler.isProcessTerminated());
 			handler.destroyProcess();
 			waitFor(output, handler::isProcessTerminated);

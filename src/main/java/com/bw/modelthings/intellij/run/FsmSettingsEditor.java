@@ -24,6 +24,7 @@ class FsmSettingsEditor extends SettingsEditor<FsmRunConfiguration>
 	private final PathField _file;
 	private final PathField _workingDirectory;
 	private final PathField _includePaths;
+	private final JBTextField _runName = new JBTextField();
 	private final JBTextField _tracePort = new JBTextField();
 	private final JBTextField _token = new JBTextField();
 	private final JBTextField _arguments = new JBTextField();
@@ -44,6 +45,7 @@ class FsmSettingsEditor extends SettingsEditor<FsmRunConfiguration>
 		FsmRunOptions options = configuration.getOptions();
 		_file.setText(FileUtil.toSystemDependentName(options.getFile()));
 		_workingDirectory.setText(FileUtil.toSystemDependentName(options.getWorkingDirectory()));
+		_runName.setText(options.getRunName());
 		_includePaths.setText(options.getIncludePaths());
 		_tracePort.setText(options.getTracePort() == 0 ? "" : String.valueOf(options.getTracePort()));
 		_token.setText(options.getToken());
@@ -74,6 +76,8 @@ class FsmSettingsEditor extends SettingsEditor<FsmRunConfiguration>
 															  .trim()));
 		options.setWorkingDirectory(FileUtil.toSystemIndependentName(_workingDirectory.getText()
 																					  .trim()));
+		options.setRunName(_runName.getText()
+								   .trim());
 		options.setIncludePaths(_includePaths.getText());
 		options.setTracePort(port);
 		options.setToken(_token.getText()
@@ -99,6 +103,8 @@ class FsmSettingsEditor extends SettingsEditor<FsmRunConfiguration>
 		return FormBuilder.createFormBuilder()
 						  .addLabeledComponent(ScXmlSdkBundle.message("run.file"), _file)
 						  .addTooltip(ScXmlSdkBundle.message("run.file.hint"))
+						  .addLabeledComponent(ScXmlSdkBundle.message("run.name"), _runName)
+						  .addTooltip(ScXmlSdkBundle.message("run.name.hint"))
 						  .addLabeledComponent(ScXmlSdkBundle.message("run.workingDirectory"), _workingDirectory)
 						  .addLabeledComponent(ScXmlSdkBundle.message("settings.includePaths", File.pathSeparator), _includePaths)
 						  .addLabeledComponent(ScXmlSdkBundle.message("run.port"), _tracePort)
