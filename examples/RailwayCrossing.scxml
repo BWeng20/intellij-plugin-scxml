@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  A railway crossing that runs by itself. Four regions work in parallel: trains, barrier, lights and road.
+
+  + After each third train, the next one follows so soon that the barrier is still opening.
+  + At each fourth closing, a car blocks the barrier. The train has to stop until the crossing is safe.
+
+  Increase SPEED to shorten all delays.
+-->
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" name="RailwayCrossing" datamodel="rfsm-expression" initial="crossing">
+  <datamodel>
+    <data id="SPEED" expr="1"/>
+    <data id="trains" expr="0"/>
+    <data id="closings" expr="0"/>
+    <data id="cars" expr="0"/>
+    <data id="queue" expr="0"/>
+  </datamodel>
+
+  <parallel id="crossing">
+
+    <state id="track" initial="clear">
+      <state id="clear">
+        <onentry>
+          <send id="tSensor" event="train.sensor" delayexpr="round({true: 1000, false: 7000}[trains % 3 == 2] / SPEED) + 'ms'"/>
+        </onentry>
+        <transition event="train.sensor" target="approaching"/>
+        <onexit><cancel sendid="tSensor"/></onexit>
+      </state>
+      <state id="approaching">
+        <onentry>
+          <assign location="trains" expr="trains + 1"/>
+          <raise event="train.approaching"/>
+          <send id="tArrive" event="train.arrive" delayexpr="round(4500 / SPEED) + 'ms'"/>
+        </onentry>
+        <transition event="train.arrive" cond="In('closed')" target="passing"/>
+        <transition event="train.arrive" target="stopped"/>
+        <onexit><cancel sendid="tArrive"/></onexit>
+      </state>
+      <state id="stopped">
+        <transition event="barrier.closed" target="passing"/>
+      </state>
+      <state id="passing">
+        <onentry><send id="tLeave" event="train.end" delayexpr="round(3000 / SPEED) + 'ms'"/></onentry>
+        <transition event="train.end" target="clear"><raise event="train.left"/></transition>
+        <onexit><cancel sendid="tLeave"/></onexit>
+      </state>
+    </state>
+
+    <state id="barrier" initial="open">
+      <state id="open">
+        <onentry><raise event="barrier.open"/></onentry>
+        <transition event="train.approaching" target="warning"/>
+      </state>
+      <state id="warning">
+        <onentry><send id="tWarn" event="barrier.close" delayexpr="round(1500 / SPEED) + 'ms'"/></onentry>
+        <transition event="barrier.close" target="closing"/>
+        <onexit><cancel sendid="tWarn"/></onexit>
+      </state>
+      <state id="closing">
+        <onentry>
+          <assign location="closings" expr="closings + 1"/>
+          <send id="tDown" event="barrier.down" delayexpr="round(1500 / SPEED) + 'ms'"/>
+        </onentry>
+        <transition event="barrier.down" cond="closings % 4 == 0" target="blocked"/>
+        <transition event="barrier.down" target="closed"/>
+        <onexit><cancel sendid="tDown"/></onexit>
+      </state>
+      <state id="blocked">
+        <onentry><send id="tGone" event="car.gone" delayexpr="round(3000 / SPEED) + 'ms'"/></onentry>
+        <transition event="car.gone" target="closing"/>
+        <onexit><cancel sendid="tGone"/></onexit>
+      </state>
+      <state id="closed">
+        <onentry><raise event="barrier.closed"/></onentry>
+        <transition event="train.left" target="opening"/>
+      </state>
+      <state id="opening">
+        <onentry><send id="tUp" event="barrier.up" delayexpr="round(2000 / SPEED) + 'ms'"/></onentry>
+        <transition event="barrier.up" target="open"/>
+        <transition event="train.approaching" target="closing"/>
+        <onexit><cancel sendid="tUp"/></onexit>
+      </state>
+    </state>
+
+    <state id="lights" initial="dark">
+      <state id="dark">
+        <transition event="train.approaching" target="flashing"/>
+      </state>
+      <state id="flashing" initial="left">
+        <transition event="barrier.open" target="dark"/>
+        <state id="left">
+          <onentry><send id="tLeft" event="flash.right" delayexpr="round(600 / SPEED) + 'ms'"/></onentry>
+          <transition event="flash.right" target="right"/>
+          <onexit><cancel sendid="tLeft"/></onexit>
+        </state>
+        <state id="right">
+          <onentry><send id="tRight" event="flash.left" delayexpr="round(600 / SPEED) + 'ms'"/></onentry>
+          <transition event="flash.left" target="left"/>
+          <onexit><cancel sendid="tRight"/></onexit>
+        </state>
+      </state>
+    </state>
+
+    <state id="road" initial="flowing">
+      <state id="flowing">
+        <onentry><send id="tCar" event="car.next" delayexpr="round(1200 / SPEED) + 'ms'"/></onentry>
+        <transition event="car.next" target="flowing"><assign location="cars" expr="cars + 1"/></transition>
+        <transition event="train.approaching" target="waiting"/>
+        <onexit><cancel sendid="tCar"/></onexit>
+      </state>
+      <state id="waiting">
+        <onentry><send id="tQueue" event="car.next" delayexpr="round(2500 / SPEED) + 'ms'"/></onentry>
+        <transition event="car.next" target="waiting"><assign location="queue" expr="queue + 1"/></transition>
+        <transition event="barrier.open" target="starting"/>
+        <onexit><cancel sendid="tQueue"/></onexit>
+      </state>
+      <state id="starting">
+        <onentry><send id="tStart" event="car.start" delayexpr="round(400 / SPEED) + 'ms'"/></onentry>
+        <transition event="car.start" cond="queue > 0" target="starting">
+          <assign location="queue" expr="queue - 1"/>
+          <assign location="cars" expr="cars + 1"/>
+        </transition>
+        <transition event="car.start" target="flowing"/>
+        <transition event="train.approaching" target="waiting"/>
+        <onexit><cancel sendid="tStart"/></onexit>
+      </state>
+    </state>
+
+  </parallel>
+</scxml>

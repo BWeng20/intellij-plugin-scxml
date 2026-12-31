@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  A washing machine that runs by itself, including its user.
+
+  + Heating, washing, rinsing and spinning are loops with counters.
+  + The user opens the door once per load: during the main wash, while rinsing or while spinning. The program is paused and
+    continues at the same place ("continue" is a deep history). While spinning, the door is locked.
+  + Counters are initialized and the user is started by transitions, because "onentry" is executed again if the program
+    continues after a pause.
+
+  Increase SPEED to shorten all delays.
+-->
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" name="WashingMachine" datamodel="rfsm-expression" initial="off">
+  <datamodel>
+    <data id="SPEED" expr="1"/>
+    <data id="loads" expr="0"/>
+    <data id="temperature" expr="20"/>
+    <data id="turns" expr="0"/>
+    <data id="rinses" expr="0"/>
+    <data id="rpm" expr="0"/>
+    <data id="pauses" expr="0"/>
+    <data id="refused" expr="0"/>
+  </datamodel>
+
+  <state id="off">
+    <onentry><send id="tStart" event="user.start" delayexpr="round(2000 / SPEED) + 'ms'"/></onentry>
+    <transition event="user.start" target="washing">
+      <assign location="temperature" expr="20"/>
+      <assign location="turns" expr="0"/>
+      <assign location="rinses" expr="0"/>
+      <assign location="rpm" expr="0"/>
+    </transition>
+    <onexit><cancel sendid="tStart"/></onexit>
+  </state>
+
+  <state id="washing" initial="filling">
+    <transition event="door.open" target="paused"><assign location="pauses" expr="pauses + 1"/></transition>
+    <transition event="done.state.washing" target="finished"/>
+
+    <state id="filling">
+      <onentry><send id="tFill" event="water.full" delayexpr="round(2000 / SPEED) + 'ms'"/></onentry>
+      <transition event="water.full" target="heating"/>
+      <onexit><cancel sendid="tFill"/></onexit>
+    </state>
+
+    <state id="heating">
+      <onentry><send id="tHeat" event="heat.tick" delayexpr="round(500 / SPEED) + 'ms'"/></onentry>
+      <transition event="heat.tick" cond="temperature &lt; 60" target="heating">
+        <assign location="temperature" expr="temperature + 10"/>
+      </transition>
+      <transition event="heat.tick" target="mainWash">
+        <if cond="loads % 3 == 0">
+          <send event="door.open" delayexpr="round(2500 / SPEED) + 'ms'"/>
+        </if>
+      </transition>
+      <onexit><cancel sendid="tHeat"/></onexit>
+    </state>
+
+    <state id="mainWash" initial="turnLeft">
+      <transition event="done.state.mainWash" target="rinsing">
+        <if cond="loads % 3 == 1">
+          <send event="door.open" delayexpr="round(3000 / SPEED) + 'ms'"/>
+        </if>
+      </transition>
+      <state id="turnLeft">
+        <onentry><send id="tLeft" event="turn.end" delayexpr="round(1000 / SPEED) + 'ms'"/></onentry>
+        <transition event="turn.end" target="turnRight"/>
+        <onexit><cancel sendid="tLeft"/></onexit>
+      </state>
+      <state id="turnRight">
+        <onentry><send id="tRight" event="turn.end" delayexpr="round(1000 / SPEED) + 'ms'"/></onentry>
+        <transition event="turn.end" cond="turns &lt; 2" target="turnLeft"><assign location="turns" expr="turns + 1"/></transition>
+        <transition event="turn.end" target="washed"/>
+        <onexit><cancel sendid="tRight"/></onexit>
+      </state>
+      <final id="washed"/>
+    </state>
+
+    <state id="rinsing" initial="rinseFill">
+      <transition event="done.state.rinsing" target="spinning">
+        <if cond="loads % 3 == 2">
+          <send event="door.open" delayexpr="round(1500 / SPEED) + 'ms'"/>
+        </if>
+      </transition>
+      <state id="rinseFill">
+        <onentry><send id="tRinseFill" event="rinse.full" delayexpr="round(800 / SPEED) + 'ms'"/></onentry>
+        <transition event="rinse.full" target="rinseTurn"/>
+        <onexit><cancel sendid="tRinseFill"/></onexit>
+      </state>
+      <state id="rinseTurn">
+        <onentry><send id="tRinseTurn" event="rinse.turned" delayexpr="round(800 / SPEED) + 'ms'"/></onentry>
+        <transition event="rinse.turned" target="rinseDrain"/>
+        <onexit><cancel sendid="tRinseTurn"/></onexit>
+      </state>
+      <state id="rinseDrain">
+        <onentry><send id="tRinseDrain" event="rinse.empty" delayexpr="round(800 / SPEED) + 'ms'"/></onentry>
+        <transition event="rinse.empty" cond="rinses &lt; 2" target="rinseFill"><assign location="rinses" expr="rinses + 1"/></transition>
+        <transition event="rinse.empty" target="rinsed"/>
+        <onexit><cancel sendid="tRinseDrain"/></onexit>
+      </state>
+      <final id="rinsed"/>
+    </state>
+
+    <state id="spinning">
+      <onentry><send id="tSpin" event="spin.tick" delayexpr="round(500 / SPEED) + 'ms'"/></onentry>
+      <transition event="spin.tick" cond="rpm &lt; 1400" target="spinning"><assign location="rpm" expr="rpm + 200"/></transition>
+      <transition event="spin.tick" target="dried"/>
+      <transition event="door.open"><assign location="refused" expr="refused + 1"/></transition>
+      <onexit><cancel sendid="tSpin"/></onexit>
+    </state>
+
+    <final id="dried"/>
+
+    <history id="continue" type="deep">
+      <transition target="filling"/>
+    </history>
+  </state>
+
+  <state id="paused" initial="doorOpen">
+    <transition event="done.state.paused" target="continue"/>
+    <state id="doorOpen">
+      <onentry><send id="tSock" event="sock.found" delayexpr="round(1500 / SPEED) + 'ms'"/></onentry>
+      <transition event="sock.found" target="addingSock"/>
+      <onexit><cancel sendid="tSock"/></onexit>
+    </state>
+    <state id="addingSock">
+      <onentry><send id="tClose" event="door.close" delayexpr="round(1500 / SPEED) + 'ms'"/></onentry>
+      <transition event="door.close" target="doorClosed"/>
+      <onexit><cancel sendid="tClose"/></onexit>
+    </state>
+    <final id="doorClosed"/>
+  </state>
+
+  <state id="finished">
+    <onentry>
+      <assign location="loads" expr="loads + 1"/>
+      <send id="tUnload" event="user.unload" delayexpr="round(3000 / SPEED) + 'ms'"/>
+    </onentry>
+    <transition event="user.unload" target="off"/>
+    <onexit><cancel sendid="tUnload"/></onexit>
+  </state>
+</scxml>

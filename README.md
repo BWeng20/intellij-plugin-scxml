@@ -58,6 +58,19 @@ _Connect to Running FSM_ (+) opens a tab to connect to a program that is already
 rufsm -trace:port 4711 examples/TrafficLight.scxml
 ```
 
+#### Examples
+
+The folder [examples](examples) contains state machines that run by themselves, driven by delayed events. The data `SPEED` of the larger ones
+shortens all delays.
+
+| File                                                 | Shows                                                                                    |
+|------------------------------------------------------|------------------------------------------------------------------------------------------|
+| [TrafficLight.scxml](examples/TrafficLight.scxml)       | A simple loop. It has to be started by the event `switch`                                |
+| [RailwayCrossing.scxml](examples/RailwayCrossing.scxml) | Parallel regions that are synchronized by events and `In()`                              |
+| [ProductionLine.scxml](examples/ProductionLine.scxml)   | Four levels with parallel stations, a deep history after interruptions and a retry after a timeout |
+| [WashingMachine.scxml](examples/WashingMachine.scxml)   | Loops with counters, `done.state` events, and a program that can be paused               |
+| [Elevator.scxml](examples/Elevator.scxml)               | Decisions by conditions, calculated delays, additional calls by the event `call` with the parameter `floor` |
+
 #### Settings
 
 _Settings / Languages & Frameworks / SCXML SDK_ contains the drawing options of the diagrams, folders for included files and the locations of the runtimes.

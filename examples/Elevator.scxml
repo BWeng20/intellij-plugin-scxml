@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  An elevator for the floors 0 to 4 that runs by itself, including its passengers.
+
+  + "calls" contains the requested floors. The cabin keeps its direction as long as there are calls in front of it.
+  + "deciding" is left immediately, its conditions select the next step.
+  + The first floor of a ride needs more time than the next ones. The doors stay open longer if there are more calls.
+  + Each fourth time, a passenger blocks the closing doors.
+
+  Additional calls can be sent manually, e.g. in the trace window: event "call" with the parameter "floor".
+
+  Increase SPEED to shorten all delays.
+-->
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" name="Elevator" datamodel="rfsm-expression" initial="elevator">
+  <datamodel>
+    <data id="SPEED" expr="1"/>
+    <data id="PATTERN" expr="[3, 1, 4, 0, 2, 4, 1, 3, 0]"/>
+    <data id="calls" expr="[]"/>
+    <data id="remaining" expr="[]"/>
+    <data id="floor" expr="0"/>
+    <data id="direction" expr="1"/>
+    <data id="isStarting" expr="true"/>
+    <data id="closings" expr="0"/>
+    <data id="callCount" expr="0"/>
+  </datamodel>
+
+  <parallel id="elevator">
+    <transition event="call" cond="contains([0, 1, 2, 3, 4], toNumber(_event.data.floor)) and not contains(calls, toNumber(_event.data.floor))">
+      <assign location="calls" expr="calls + toNumber(_event.data.floor)"/>
+    </transition>
+
+    <state id="cabin" initial="idle">
+      <state id="idle">
+        <transition cond="length(calls) > 0" target="deciding"/>
+      </state>
+      <state id="deciding">
+        <transition cond="contains(calls, floor)" target="doors"/>
+        <transition cond="length(calls) == 0" target="idle"/>
+        <transition cond="direction == 1 and max(calls) > floor" target="movingUp"/>
+        <transition cond="direction == -1 and min(calls) &lt; floor" target="movingDown"/>
+        <transition target="deciding"><assign location="direction" expr="-direction"/></transition>
+      </state>
+      <state id="movingUp">
+        <onentry><send id="tUp" event="floor.reached" delayexpr="round({true: 2000, false: 1200}[isStarting] / SPEED) + 'ms'"/></onentry>
+        <transition event="floor.reached" target="deciding">
+          <assign location="floor" expr="floor + 1"/>
+          <assign location="isStarting" expr="false"/>
+        </transition>
+        <onexit><cancel sendid="tUp"/></onexit>
+      </state>
+      <state id="movingDown">
+        <onentry><send id="tDown" event="floor.reached" delayexpr="round({true: 2000, false: 1200}[isStarting] / SPEED) + 'ms'"/></onentry>
+        <transition event="floor.reached" target="deciding">
+          <assign location="floor" expr="floor - 1"/>
+          <assign location="isStarting" expr="false"/>
+        </transition>
+        <onexit><cancel sendid="tDown"/></onexit>
+      </state>
+      <state id="doors" initial="opening">
+        <onentry>
+          <assign location="isStarting" expr="true"/>
+          <assign location="remaining" expr="[]"/>
+          <foreach array="calls" item="call">
+            <if cond="call != floor"><assign location="remaining" expr="remaining + call"/></if>
+          </foreach>
+          <assign location="calls" expr="remaining"/>
+        </onentry>
+        <transition event="done.state.doors" target="deciding"/>
+        <state id="opening">
+          <onentry><send id="tOpen" event="doors.opened" delayexpr="round(1000 / SPEED) + 'ms'"/></onentry>
+          <transition event="doors.opened" target="boarding"/>
+          <onexit><cancel sendid="tOpen"/></onexit>
+        </state>
+        <state id="boarding">
+          <onentry><send id="tBoard" event="doors.close" delayexpr="round((1000 + 400 * length(calls)) / SPEED) + 'ms'"/></onentry>
+          <transition event="doors.close" target="closing"/>
+          <onexit><cancel sendid="tBoard"/></onexit>
+        </state>
+        <state id="closing">
+          <onentry>
+            <assign location="closings" expr="closings + 1"/>
+            <send id="tClose" event="doors.closed" delayexpr="round(1000 / SPEED) + 'ms'"/>
+            <if cond="closings % 4 == 0">
+              <send id="tBlock" event="doors.blocked" delayexpr="round(500 / SPEED) + 'ms'"/>
+            </if>
+          </onentry>
+          <transition event="doors.closed" target="closed"/>
+          <transition event="doors.blocked" target="opening"/>
+          <onexit>
+            <cancel sendid="tClose"/>
+            <cancel sendid="tBlock"/>
+          </onexit>
+        </state>
+        <final id="closed"/>
+      </state>
+    </state>
+
+    <state id="passengers" initial="rushHour">
+      <state id="rushHour">
+        <onentry><send id="tCall" event="passenger.arrived" delayexpr="round([1500, 2500, 4000][callCount % 3] / SPEED) + 'ms'"/></onentry>
+        <transition event="passenger.arrived" cond="callCount % 7 == 6" target="quietTime">
+          <assign location="callCount" expr="callCount + 1"/>
+        </transition>
+        <transition event="passenger.arrived" target="rushHour">
+          <send event="call"><param name="floor" expr="PATTERN[callCount % length(PATTERN)]"/></send>
+          <assign location="callCount" expr="callCount + 1"/>
+        </transition>
+        <onexit><cancel sendid="tCall"/></onexit>
+      </state>
+      <state id="quietTime">
+        <onentry><send id="tQuiet" event="quiet.end" delayexpr="round(25000 / SPEED) + 'ms'"/></onentry>
+        <transition event="quiet.end" target="rushHour"/>
+        <onexit><cancel sendid="tQuiet"/></onexit>
+      </state>
+    </state>
+
+  </parallel>
+</scxml>

@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  A production line that runs by itself. Four stations work in parallel. They are connected by conveyors, the numbers of
+  parts on them are toRobot, toCheck and toPack.
+
+  + Each third part is rejected by the quality check.
+  + Each tenth part gets stuck in the feeder. The first attempt to remove it fails by a timeout, the second one succeeds.
+  + After eight parts, the robot needs a new tool.
+  + After both interruptions, all stations continue where they were stopped ("resume" is a deep history).
+
+  Increase SPEED to shorten all delays.
+-->
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" name="ProductionLine" datamodel="rfsm-expression" initial="production">
+  <datamodel>
+    <data id="SPEED" expr="1"/>
+    <data id="toRobot" expr="0"/>
+    <data id="toCheck" expr="0"/>
+    <data id="toPack" expr="0"/>
+    <data id="parts" expr="0"/>
+    <data id="assembled" expr="0"/>
+    <data id="inspected" expr="0"/>
+    <data id="rejected" expr="0"/>
+    <data id="boxes" expr="0"/>
+    <data id="attempts" expr="0"/>
+  </datamodel>
+
+  <state id="production" initial="warmup">
+    <transition event="jam" target="fault"/>
+    <transition event="tool.worn" target="toolChange"/>
+
+    <state id="warmup">
+      <onentry><send id="tWarm" event="warm" delayexpr="round(2000 / SPEED) + 'ms'"/></onentry>
+      <transition event="warm" target="stations"/>
+      <onexit><cancel sendid="tWarm"/></onexit>
+    </state>
+
+    <parallel id="stations">
+
+      <state id="feeder" initial="loading">
+        <state id="loading">
+          <onentry><send id="tLoad" event="part.loaded" delayexpr="round(1500 / SPEED) + 'ms'"/></onentry>
+          <transition event="part.loaded" cond="parts % 10 == 9">
+            <assign location="parts" expr="parts + 1"/>
+            <raise event="jam"/>
+          </transition>
+          <transition event="part.loaded" target="feederWaiting">
+            <assign location="parts" expr="parts + 1"/>
+            <assign location="toRobot" expr="toRobot + 1"/>
+          </transition>
+          <onexit><cancel sendid="tLoad"/></onexit>
+        </state>
+        <state id="feederWaiting">
+          <transition cond="toRobot &lt; 3" target="loading"/>
+        </state>
+      </state>
+
+      <state id="robot" initial="robotIdle">
+        <state id="robotIdle">
+          <transition cond="toRobot > 0" target="picking"><assign location="toRobot" expr="toRobot - 1"/></transition>
+        </state>
+        <state id="picking">
+          <onentry><send id="tPick" event="robot.picked" delayexpr="round(500 / SPEED) + 'ms'"/></onentry>
+          <transition event="robot.picked" target="assembling"/>
+          <onexit><cancel sendid="tPick"/></onexit>
+        </state>
+        <state id="assembling">
+          <onentry><send id="tAssemble" event="robot.assembled" delayexpr="round(1000 / SPEED) + 'ms'"/></onentry>
+          <transition event="robot.assembled" target="placing"/>
+          <onexit><cancel sendid="tAssemble"/></onexit>
+        </state>
+        <state id="placing">
+          <onentry><send id="tPlace" event="robot.placed" delayexpr="round(500 / SPEED) + 'ms'"/></onentry>
+          <transition event="robot.placed" target="robotIdle">
+            <assign location="assembled" expr="assembled + 1"/>
+            <assign location="toCheck" expr="toCheck + 1"/>
+            <if cond="assembled % 8 == 0"><raise event="tool.worn"/></if>
+          </transition>
+          <onexit><cancel sendid="tPlace"/></onexit>
+        </state>
+      </state>
+
+      <state id="quality" initial="qualityIdle">
+        <state id="qualityIdle">
+          <transition cond="toCheck > 0" target="measuring"><assign location="toCheck" expr="toCheck - 1"/></transition>
+        </state>
+        <state id="measuring">
+          <onentry><send id="tMeasure" event="part.measured" delayexpr="round(1000 / SPEED) + 'ms'"/></onentry>
+          <transition event="part.measured" cond="inspected % 3 == 2" target="rejecting">
+            <assign location="inspected" expr="inspected + 1"/>
+          </transition>
+          <transition event="part.measured" target="qualityIdle">
+            <assign location="inspected" expr="inspected + 1"/>
+            <assign location="toPack" expr="toPack + 1"/>
+          </transition>
+          <onexit><cancel sendid="tMeasure"/></onexit>
+        </state>
+        <state id="rejecting">
+          <onentry><send id="tReject" event="part.rejected" delayexpr="round(700 / SPEED) + 'ms'"/></onentry>
+          <transition event="part.rejected" target="qualityIdle"><assign location="rejected" expr="rejected + 1"/></transition>
+          <onexit><cancel sendid="tReject"/></onexit>
+        </state>
+      </state>
+
+      <state id="packaging" initial="collecting">
+        <state id="collecting">
+          <transition cond="toPack >= 4" target="boxing"><assign location="toPack" expr="toPack - 4"/></transition>
+        </state>
+        <state id="boxing">
+          <onentry><send id="tBox" event="box.closed" delayexpr="round(1500 / SPEED) + 'ms'"/></onentry>
+          <transition event="box.closed" target="labeling"/>
+          <onexit><cancel sendid="tBox"/></onexit>
+        </state>
+        <state id="labeling">
+          <onentry><send id="tLabel" event="box.labeled" delayexpr="round(1000 / SPEED) + 'ms'"/></onentry>
+          <transition event="box.labeled" target="collecting"><assign location="boxes" expr="boxes + 1"/></transition>
+          <onexit><cancel sendid="tLabel"/></onexit>
+        </state>
+      </state>
+
+    </parallel>
+
+    <history id="resume" type="deep">
+      <transition target="warmup"/>
+    </history>
+  </state>
+
+  <state id="fault" initial="alarm">
+    <onentry><assign location="attempts" expr="0"/></onentry>
+    <transition event="done.state.fault" target="resume"/>
+
+    <state id="alarm">
+      <onentry><send id="tAlarm" event="service.arrived" delayexpr="round(1500 / SPEED) + 'ms'"/></onentry>
+      <transition event="service.arrived" target="clearing"/>
+      <onexit><cancel sendid="tAlarm"/></onexit>
+    </state>
+    <state id="clearing">
+      <onentry>
+        <assign location="attempts" expr="attempts + 1"/>
+        <send id="tTimeout" event="clear.timeout" delayexpr="round(2000 / SPEED) + 'ms'"/>
+        <if cond="attempts > 1">
+          <send id="tClear" event="clear.success" delayexpr="round(1000 / SPEED) + 'ms'"/>
+        </if>
+      </onentry>
+      <transition event="clear.success" target="cleared"/>
+      <transition event="clear.timeout" target="alarm"/>
+      <onexit>
+        <cancel sendid="tTimeout"/>
+        <cancel sendid="tClear"/>
+      </onexit>
+    </state>
+    <final id="cleared"/>
+  </state>
+
+  <state id="toolChange" initial="removing">
+    <transition event="done.state.toolChange" target="resume"/>
+
+    <state id="removing">
+      <onentry><send id="tRemove" event="tool.removed" delayexpr="round(1000 / SPEED) + 'ms'"/></onentry>
+      <transition event="tool.removed" target="inserting"/>
+      <onexit><cancel sendid="tRemove"/></onexit>
+    </state>
+    <state id="inserting">
+      <onentry><send id="tInsert" event="tool.inserted" delayexpr="round(1000 / SPEED) + 'ms'"/></onentry>
+      <transition event="tool.inserted" target="calibrating"/>
+      <onexit><cancel sendid="tInsert"/></onexit>
+    </state>
+    <state id="calibrating">
+      <onentry><send id="tCalibrate" event="tool.calibrated" delayexpr="round(1500 / SPEED) + 'ms'"/></onentry>
+      <transition event="tool.calibrated" target="toolReady"/>
+      <onexit><cancel sendid="tCalibrate"/></onexit>
+    </state>
+    <final id="toolReady"/>
+  </state>
+</scxml>
