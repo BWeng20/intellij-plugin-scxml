@@ -10,7 +10,7 @@ The plugin works together with two implementations of this pseudocode:
 + [javaFSM](https://github.com/BWeng20/javaFSM), a Java library. Its document model, graphical editor and trace client are used by this plugin.
 + [ruFSM](https://github.com/BWeng20/rFSM), written in Rust.
 
-The plugin needs an IDE of JetBrains, version 2026.3 or newer. Nothing specific for Java is used, so it doesn't depend on IntelliJ IDEA.
+The plugin needs an IDE of JetBrains, version 2026.3 or newer.
 
 ### Features
 
@@ -48,6 +48,10 @@ cargo install ruFsm --features TraceServer,WebSocketEventIOProcessor
 The tool window _FSM Trace_ has a tab for each started runtime. It shows sessions, active states and traces, sends events, evaluates expressions,
 and executes sessions step by step. _Start File_ in the toolbar uploads the current version of the file and replaces the running one.
 
+_Overview_ shows all levels of the FSM at once, _Editor Layout_ the diagram as in the editor, but read-only and with the active states. By default it
+follows the active states into inner levels. It needs the version of the file that was started, so it is not available for an FSM on another computer
+or if the file was changed before the trace window could read it.
+
 _Connect to Running FSM_ (+) opens a tab to connect to a program that is already running, e.g.
 
 ```
@@ -81,5 +85,4 @@ the Gradle property `javaFsmPath`), it is built together with the plugin. Otherw
 + IntelliJ Language Support for Executable Content: 
   + ECMAScript
   + Expression Language.
-+ Gradle Plugin
-  + Generator for SVG from enriched SCXML.
+

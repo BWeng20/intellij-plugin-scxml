@@ -107,6 +107,18 @@ class FsmRunState extends CommandLineState
 	}
 
 	/**
+	 * Gets the folders to search for included files.
+	 */
+	private static @NotNull List<Path> getIncludePaths(@NotNull FsmRunOptions options, @NotNull Configuration settings)
+	{
+		return Stream.concat(Configuration.parsePaths(options.getIncludePaths())
+										  .stream(), settings.getIncludePaths()
+															 .stream())
+					 .distinct()
+					 .toList();
+	}
+
+	/**
 	 * Creates the arguments, they are the same for both runtimes.
 	 */
 	static @NotNull List<String> createArguments(@NotNull FsmRunOptions options, @NotNull Configuration settings, boolean isDebug,
@@ -117,12 +129,9 @@ class FsmRunState extends CommandLineState
 		{
 			arguments.addAll(List.of("-trace:token", token));
 		}
-		String includePaths = Stream.concat(Configuration.parsePaths(options.getIncludePaths())
-														 .stream(), settings.getIncludePaths()
-																			.stream())
-									.map(Path::toString)
-									.distinct()
-									.collect(Collectors.joining(File.pathSeparator));
+		String includePaths = getIncludePaths(options, settings).stream()
+																.map(Path::toString)
+																.collect(Collectors.joining(File.pathSeparator));
 		if (!includePaths.isEmpty())
 		{
 			arguments.addAll(List.of("-includePaths", includePaths));
@@ -148,13 +157,14 @@ class FsmRunState extends CommandLineState
 	public @NotNull ExecutionResult execute(@NotNull Executor executor, @NotNull ProgramRunner<?> runner) throws ExecutionException
 	{
 		ExecutionResult result = super.execute(executor, runner);
-		String file = _configuration.getOptions()
-									.getFile();
+		FsmRunOptions options = _configuration.getOptions();
+		String file = options.getFile();
 		try
 		{
 			TraceService.getInstance(_configuration.getProject())
 						.showProcess(_configuration.getName(), getAddress(), _token, result.getProcessHandler(),
-								file.isBlank() ? null : Path.of(file), _isDebug);
+								file.isBlank() ? null : Path.of(file),
+								getIncludePaths(options, PersistenceService.getConfiguration(_configuration.getProject())), _isDebug);
 		}
 		catch (RuntimeException e)
 		{

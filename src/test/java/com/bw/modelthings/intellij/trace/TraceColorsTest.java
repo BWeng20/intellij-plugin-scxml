@@ -1,5 +1,6 @@
 package com.bw.modelthings.intellij.trace;
 
+import com.bw.fsm.ui.DiagramPanel;
 import com.bw.fsm.ui.chart.ChartPane;
 import com.bw.fsm.ui.chart.ChartState;
 import com.bw.fsm.ui.chart.StateChart;
@@ -77,7 +78,7 @@ public class TraceColorsTest extends BasePlatformTestCase
 		Color defaultColor = TraceColorsPage.getActiveColor();
 		assertNotNull(defaultColor);
 
-		TracePanel panel = new TracePanel(getProject(), null, null);
+		TracePanel panel = new TracePanel(getProject(), null, null, List.of());
 		Disposer.register(getTestRootDisposable(), panel);
 		ChartPane chart = UIUtil.findComponentOfType(panel.getClient(), ChartPane.class);
 		assertNotNull(chart);
@@ -112,12 +113,13 @@ public class TraceColorsTest extends BasePlatformTestCase
 
 	public void testOpenWindowUsesDrawingOptions()
 	{
-		TracePanel panel = new TracePanel(getProject(), null, null);
+		TracePanel panel = new TracePanel(getProject(), null, null, List.of());
 		Disposer.register(getTestRootDisposable(), panel);
-		GraphConfiguration graph = panel.getClient()
-										.getChartPane()
-										.getGraphConfiguration();
-		assertEquals(RenderingHints.VALUE_STROKE_PURE, getStrokeControl(graph));
+		List<GraphConfiguration> graphs = panel.getClient()
+											   .getDiagram()
+											   .getGraphConfigurations();
+		assertEquals(2, graphs.size());
+		graphs.forEach(graph -> assertEquals(RenderingHints.VALUE_STROKE_PURE, getStrokeControl(graph)));
 
 		Configuration configuration = PersistenceService.getConfiguration(getProject());
 		configuration._strokeControlPure = false;
@@ -126,12 +128,30 @@ public class TraceColorsTest extends BasePlatformTestCase
 			getProject().getMessageBus()
 						.syncPublisher(ConfigurationListener.TOPIC)
 						.configurationChanged(configuration);
-			assertEquals(RenderingHints.VALUE_STROKE_NORMALIZE, getStrokeControl(graph));
+			graphs.forEach(graph -> assertEquals(RenderingHints.VALUE_STROKE_NORMALIZE, getStrokeControl(graph)));
 		}
 		finally
 		{
 			configuration._strokeControlPure = true;
 		}
+	}
+
+	public void testSelectedViewIsRemembered()
+	{
+		assertFalse(createDiagram().isEditorLayout());
+		createDiagram().setEditorLayout(true);
+		DiagramPanel diagram = createDiagram();
+		assertTrue(diagram.isEditorLayout());
+		diagram.setEditorLayout(false);
+		assertFalse(createDiagram().isEditorLayout());
+	}
+
+	private DiagramPanel createDiagram()
+	{
+		TracePanel panel = new TracePanel(getProject(), null, null, List.of());
+		Disposer.register(getTestRootDisposable(), panel);
+		return panel.getClient()
+					.getDiagram();
 	}
 
 	private static Object getStrokeControl(GraphConfiguration graph)

@@ -1,6 +1,7 @@
 package com.bw.modelthings.intellij.trace;
 
 import com.bw.modelthings.intellij.ScXmlSdkBundle;
+import com.bw.modelthings.intellij.settings.PersistenceService;
 import com.intellij.execution.process.ProcessEvent;
 import com.intellij.execution.process.ProcessHandler;
 import com.intellij.execution.process.ProcessListener;
@@ -17,6 +18,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
+import java.util.List;
 
 /**
  * Manages the connections to running programs with FSMs.
@@ -52,12 +54,13 @@ public final class TraceService
 	 * @param token        The token to log in, can be empty.
 	 * @param process      The process.
 	 * @param file         The SCXML file or null.
+	 * @param includePaths The folders used by the program to search for included files.
 	 * @param startsClient True if the file has to be started by the client, false if the program does it itself.
 	 */
 	public void showProcess(@NotNull String name, @NotNull String address, @NotNull String token, @NotNull ProcessHandler process,
-							@Nullable Path file, boolean startsClient)
+							@Nullable Path file, @NotNull List<Path> includePaths, boolean startsClient)
 	{
-		TracePanel panel = new TracePanel(_theProject, process, file);
+		TracePanel panel = new TracePanel(_theProject, process, file, includePaths);
 		process.addProcessListener(new ProcessListener()
 		{
 			@Override
@@ -82,7 +85,8 @@ public final class TraceService
 	 */
 	public void showConnection(@Nullable String address)
 	{
-		TracePanel panel = new TracePanel(_theProject, null, null);
+		TracePanel panel = new TracePanel(_theProject, null, null, PersistenceService.getConfiguration(_theProject)
+																				  .getIncludePaths());
 		show(ScXmlSdkBundle.message("trace.connection"), panel);
 		if (address != null)
 		{

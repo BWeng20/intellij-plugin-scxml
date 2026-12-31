@@ -1,12 +1,13 @@
 package com.bw.modelthings.intellij.trace;
 
+import com.bw.fsm.ui.DiagramPanel;
 import com.bw.fsm.ui.TraceClient;
-import com.bw.fsm.ui.chart.ChartPane;
 import com.bw.modelthings.intellij.ScXmlSdkBundle;
 import com.bw.modelthings.intellij.settings.ConfigurationListener;
 import com.bw.modelthings.intellij.settings.PersistenceService;
 import com.intellij.icons.AllIcons;
 import com.intellij.execution.process.ProcessHandler;
+import com.intellij.ide.util.PropertiesComponent;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.actionSystem.ActionManager;
 import com.intellij.openapi.actionSystem.ActionToolbar;
@@ -41,6 +42,7 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Rectangle;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 
 /**
@@ -48,6 +50,11 @@ import java.util.function.BooleanSupplier;
  */
 class TracePanel extends SimpleToolWindowPanel implements Disposable
 {
+	/**
+	 * Remembers the last selected view for new windows.
+	 */
+	private static final String EDITOR_LAYOUT_KEY = "com.bw.modelthings.trace.editorLayout";
+
 	private final Project _theProject;
 	private final TraceClient _client;
 	private final @Nullable ProcessHandler _process;
@@ -56,17 +63,24 @@ class TracePanel extends SimpleToolWindowPanel implements Disposable
 	/**
 	 * Creates a new panel.
 	 *
-	 * @param project The project.
-	 * @param process The process if it was started by the IDE. Without it, the user has to enter the address.
-	 * @param file    The file to start or null to use the one of the current editor.
+	 * @param project      The project.
+	 * @param process      The process if it was started by the IDE. Without it, the user has to enter the address.
+	 * @param file         The file to start or null to use the one of the current editor.
+	 * @param includePaths The folders to search for included files.
 	 */
-	TracePanel(@NotNull Project project, @Nullable ProcessHandler process, @Nullable Path file)
+	TracePanel(@NotNull Project project, @Nullable ProcessHandler process, @Nullable Path file, @NotNull List<Path> includePaths)
 	{
 		super(false, true);
 		_theProject = project;
 		_process = process;
 		_file = file;
 		_client = new TraceClient(process == null);
+		_client.setIncludePaths(includePaths);
+		PropertiesComponent properties = PropertiesComponent.getInstance(project);
+		DiagramPanel diagram = _client.getDiagram();
+		diagram.setEditorLayout(properties.getBoolean(EDITOR_LAYOUT_KEY));
+		diagram.addPropertyChangeListener(DiagramPanel.EDITOR_LAYOUT,
+				e -> properties.setValue(EDITOR_LAYOUT_KEY, diagram.isEditorLayout()));
 		updateDiagram();
 		ApplicationManager.getApplication()
 						  .getMessageBus()
@@ -105,14 +119,12 @@ class TracePanel extends SimpleToolWindowPanel implements Disposable
 	 */
 	private void updateDiagram()
 	{
-		ChartPane chart = _client.getChartPane();
+		DiagramPanel diagram = _client.getDiagram();
 		EditorColorsScheme scheme = EditorColorsManager.getInstance()
 													   .getGlobalScheme();
-		PersistenceService.getConfiguration(_theProject)
-						  .applyTo(chart.getGraphConfiguration());
-		chart.setBackground(scheme.getDefaultBackground());
-		chart.setForeground(scheme.getDefaultForeground());
-		chart.setActiveColor(TraceColorsPage.getActiveColor());
+		diagram.getGraphConfigurations()
+			   .forEach(PersistenceService.getConfiguration(_theProject)::applyTo);
+		diagram.setColors(scheme.getDefaultForeground(), scheme.getDefaultBackground(), TraceColorsPage.getActiveColor());
 	}
 
 	/**
