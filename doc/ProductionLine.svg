@@ -1,0 +1,493 @@
+<?xml version="1.0" encoding="UTF-8"?>
+ <svg xmlns='http://www.w3.org/2000/svg' version='1.1' viewBox='-5 -5 686.611 589.039' width='686.611' height='589.039'>
+ 	<title>
+ 		ProductionLine
+ 	</title>
+ 	<rect x='-5' y='-5' width='686.611' height='589.039' fill='#ffffff'/>
+ 	<g>
+ 		<circle cx='17' cy='296.75' r='8' style='fill:#000000;stroke:#000000;stroke-width:1'/>
+ 	</g>
+ 	<g>
+ 		<rect x='59.5' y='167' width='234' height='259.5' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 		<text x='146.5' y='184' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 			production
+ 		</text>
+ 		<line x1='59.5' y1='191' x2='293.5' y2='191' stroke='#000000' stroke-width='1'/>
+ 		<rect x='75.5' y='207' width='202' height='203.5' fill='#ffffff' stroke='#000000' stroke-width='1'/>
+ 		<g transform='translate(80.5 215.37) scale(0.476)'>
+ 			<g>
+ 				<circle cx='16' cy='248' r='8' style='fill:#000000;stroke:#000000;stroke-width:1'/>
+ 			</g>
+ 			<g>
+ 				<rect x='56' y='208' width='55' height='80' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 				<text x='60' y='225' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 					warmup
+ 				</text>
+ 				<line x1='56' y1='232' x2='111' y2='232' stroke='#000000' stroke-width='1'/>
+ 			</g>
+ 			<g>
+ 				<rect x='171' y='16' width='232' height='256' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2;stroke-dasharray:7 4'/>
+ 				<text x='264' y='33' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 					stations
+ 				</text>
+ 				<line x1='171' y1='40' x2='403' y2='40' stroke='#000000' stroke-width='1'/>
+ 				<rect x='187' y='56' width='200' height='200' fill='#ffffff' stroke='#000000' stroke-width='1'/>
+ 				<g transform='translate(223.227 61) scale(0.22)'>
+ 					<g>
+ 						<circle cx='16' cy='144' r='8' style='fill:#000000;stroke:#000000;stroke-width:1'/>
+ 					</g>
+ 					<g>
+ 						<rect x='56' y='16' width='232' height='256' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 						<text x='153.5' y='33' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 							feeder
+ 						</text>
+ 						<line x1='56' y1='40' x2='288' y2='40' stroke='#000000' stroke-width='1'/>
+ 						<rect x='72' y='56' width='200' height='200' fill='#ffffff' stroke='#000000' stroke-width='1'/>
+ 						<g transform='translate(77 134.677) scale(0.381)'>
+ 							<g>
+ 								<circle cx='16' cy='56' r='8' style='fill:#000000;stroke:#000000;stroke-width:1'/>
+ 							</g>
+ 							<g>
+ 								<rect x='56' y='16' width='51' height='80' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 								<text x='60' y='33' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 									loading
+ 								</text>
+ 								<line x1='56' y1='40' x2='107' y2='40' stroke='#000000' stroke-width='1'/>
+ 							</g>
+ 							<g>
+ 								<rect x='413' y='24' width='86' height='80' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 								<text x='417' y='41' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 									feederWaiting
+ 								</text>
+ 								<line x1='413' y1='48' x2='499' y2='48' stroke='#000000' stroke-width='1'/>
+ 							</g>
+ 							<g>
+ 								<line x1='66' y1='96' x2='66' y2='104' stroke='#000000' stroke-width='1'/>
+ 								<line x1='66' y1='104' x2='73' y2='104' stroke='#000000' stroke-width='1'/>
+ 								<text x='76' y='109' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 									[part.loaded] ?parts % 10 == 9
+ 								</text>
+ 							</g>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M107 35.75Q260 44.875 413 44.875'/>
+ 								<path fill='#000000' stroke='none' d='M403.038 39.801 413 44.875 402.963 49.8Z'/>
+ 							</g>
+ 							<text x='112' y='27.75' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 								[part.loaded]
+ 							</text>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M413 84.25Q260 75.125 107 75.125'/>
+ 								<path fill='#000000' stroke='none' d='M116.962 80.199 107 75.125 117.037 70.2Z'/>
+ 							</g>
+ 							<text x='338' y='102.25' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 								?toRobot &lt; 3
+ 							</text>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M16 56Q36 56 56 56'/>
+ 								<path fill='#000000' stroke='none' d='M46 51 56 56 46 61Z'/>
+ 							</g>
+ 						</g>
+ 					</g>
+ 					<g>
+ 						<rect x='56' y='312' width='232' height='256' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 						<text x='157' y='329' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 							robot
+ 						</text>
+ 						<line x1='56' y1='336' x2='288' y2='336' stroke='#000000' stroke-width='1'/>
+ 						<rect x='72' y='352' width='200' height='200' fill='#ffffff' stroke='#000000' stroke-width='1'/>
+ 						<g transform='translate(77 432.494) scale(0.298)'>
+ 							<g>
+ 								<circle cx='16' cy='91' r='8' style='fill:#000000;stroke:#000000;stroke-width:1'/>
+ 							</g>
+ 							<g>
+ 								<rect x='56' y='51' width='58' height='80' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 								<text x='60' y='68' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 									robotIdle
+ 								</text>
+ 								<line x1='56' y1='75' x2='114' y2='75' stroke='#000000' stroke-width='1'/>
+ 							</g>
+ 							<g>
+ 								<rect x='230' y='16' width='50' height='80' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 								<text x='234.5' y='33' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 									picking
+ 								</text>
+ 								<line x1='230' y1='40' x2='280' y2='40' stroke='#000000' stroke-width='1'/>
+ 							</g>
+ 							<g>
+ 								<rect x='396' y='16' width='76' height='80' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 								<text x='400' y='33' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 									assembling
+ 								</text>
+ 								<line x1='396' y1='40' x2='472' y2='40' stroke='#000000' stroke-width='1'/>
+ 							</g>
+ 							<g>
+ 								<rect x='588' y='51' width='50' height='80' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 								<text x='592' y='68' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 									placing
+ 								</text>
+ 								<line x1='588' y1='75' x2='638' y2='75' stroke='#000000' stroke-width='1'/>
+ 							</g>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M114 70.75Q172 56 230 56'/>
+ 								<path fill='#000000' stroke='none' d='M219.846 51.32 230 56 220.164 61.315Z'/>
+ 							</g>
+ 							<text x='119' y='88.75' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 								?toRobot &gt; 0
+ 							</text>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M280 56Q338 56 396 56'/>
+ 								<path fill='#000000' stroke='none' d='M386 51 396 56 386 61Z'/>
+ 							</g>
+ 							<text x='285' y='48' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 								[robot.picked]
+ 							</text>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M472 56Q530 71.875 588 71.875'/>
+ 								<path fill='#000000' stroke='none' d='M578.177 66.536 588 71.875 577.835 76.53Z'/>
+ 							</g>
+ 							<text x='477' y='48' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 								[robot.assembled]
+ 							</text>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M588 111.25Q530 126 472 126C351 126 351 126 230 126C172 126 172 110.125 114 110.125'/>
+ 								<path fill='#000000' stroke='none' d='M123.817 115.476 114 110.125 124.171 105.482Z'/>
+ 							</g>
+ 							<text x='509' y='103.25' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 								[robot.placed]
+ 							</text>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M16 91Q36 91 56 91'/>
+ 								<path fill='#000000' stroke='none' d='M46 86 56 91 46 96Z'/>
+ 							</g>
+ 						</g>
+ 					</g>
+ 					<g>
+ 						<rect x='56' y='608' width='232' height='256' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 						<text x='153.5' y='625' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 							quality
+ 						</text>
+ 						<line x1='56' y1='632' x2='288' y2='632' stroke='#000000' stroke-width='1'/>
+ 						<rect x='72' y='648' width='200' height='200' fill='#ffffff' stroke='#000000' stroke-width='1'/>
+ 						<g transform='translate(77 729.699) scale(0.279)'>
+ 							<g>
+ 								<circle cx='16' cy='79' r='8' style='fill:#000000;stroke:#000000;stroke-width:1'/>
+ 							</g>
+ 							<g>
+ 								<rect x='56' y='39' width='65' height='80' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 								<text x='60' y='56' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 									qualityIdle
+ 								</text>
+ 								<line x1='56' y1='63' x2='121' y2='63' stroke='#000000' stroke-width='1'/>
+ 							</g>
+ 							<g>
+ 								<rect x='337' y='16' width='70' height='80' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 								<text x='341' y='33' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 									measuring
+ 								</text>
+ 								<line x1='337' y1='40' x2='407' y2='40' stroke='#000000' stroke-width='1'/>
+ 							</g>
+ 							<g>
+ 								<rect x='623' y='51' width='57' height='80' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 								<text x='627' y='68' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 									rejecting
+ 								</text>
+ 								<line x1='623' y1='75' x2='680' y2='75' stroke='#000000' stroke-width='1'/>
+ 							</g>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M121 51.5Q229 36.875 337 36.875'/>
+ 								<path fill='#000000' stroke='none' d='M326.917 32.045 337 36.875 327.086 42.044Z'/>
+ 							</g>
+ 							<text x='126' y='69.5' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 								?toCheck &gt; 0
+ 							</text>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M407 70.5Q515 71.875 623 71.875'/>
+ 								<path fill='#000000' stroke='none' d='M613.016 66.843 623 71.875 612.984 76.843Z'/>
+ 							</g>
+ 							<text x='412' y='46.5' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 								[part.measured]
+ 							</text>
+ 							<text x='412' y='62.5' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 								?inspected % 3 == 2
+ 							</text>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M337 76.25Q229 87.25 121 87.25'/>
+ 								<path fill='#000000' stroke='none' d='M131.063 92.122 121 87.25 130.936 82.123Z'/>
+ 							</g>
+ 							<text x='245' y='68.25' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 								[part.measured]
+ 							</text>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M623 111.25Q515 126 407 126C372 126 372 126 337 126C229 126 229 101.75 121 101.75'/>
+ 								<path fill='#000000' stroke='none' d='M130.851 107.038 121 101.75 131.141 97.043Z'/>
+ 							</g>
+ 							<text x='544' y='103.25' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 								[part.rejected]
+ 							</text>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M16 79Q36 79 56 79'/>
+ 								<path fill='#000000' stroke='none' d='M46 74 56 79 46 84Z'/>
+ 							</g>
+ 						</g>
+ 					</g>
+ 					<g>
+ 						<rect x='348' y='16' width='232' height='256' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 						<text x='434.5' y='33' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 							packaging
+ 						</text>
+ 						<line x1='348' y1='40' x2='580' y2='40' stroke='#000000' stroke-width='1'/>
+ 						<rect x='364' y='56' width='200' height='200' fill='#ffffff' stroke='#000000' stroke-width='1'/>
+ 						<g transform='translate(369 124.573) scale(0.48)'>
+ 							<g>
+ 								<circle cx='16' cy='91' r='8' style='fill:#000000;stroke:#000000;stroke-width:1'/>
+ 							</g>
+ 							<g>
+ 								<rect x='56' y='51' width='62' height='80' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 								<text x='60' y='68' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 									collecting
+ 								</text>
+ 								<line x1='56' y1='75' x2='118' y2='75' stroke='#000000' stroke-width='1'/>
+ 							</g>
+ 							<g>
+ 								<rect x='205' y='16' width='50' height='80' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 								<text x='211' y='33' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 									boxing
+ 								</text>
+ 								<line x1='205' y1='40' x2='255' y2='40' stroke='#000000' stroke-width='1'/>
+ 							</g>
+ 							<g>
+ 								<rect x='342' y='51' width='54' height='80' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 								<text x='346' y='68' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 									labeling
+ 								</text>
+ 								<line x1='342' y1='75' x2='396' y2='75' stroke='#000000' stroke-width='1'/>
+ 							</g>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M118 70.75Q161.5 56 205 56'/>
+ 								<path fill='#000000' stroke='none' d='M194.797 51.428 205 56 195.221 61.419Z'/>
+ 							</g>
+ 							<text x='123' y='88.75' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 								?toPack &gt;= 4
+ 							</text>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M255 56Q298.5 71.875 342 71.875'/>
+ 								<path fill='#000000' stroke='none' d='M332.238 66.424 342 71.875 331.783 76.414Z'/>
+ 							</g>
+ 							<text x='260' y='48' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 								[box.closed]
+ 							</text>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M342 111.25Q298.5 126 255 126C230 126 230 126 205 126C161.5 126 161.5 110.125 118 110.125'/>
+ 								<path fill='#000000' stroke='none' d='M127.753 115.591 118 110.125 128.225 105.602Z'/>
+ 							</g>
+ 							<text x='268' y='103.25' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 								[box.labeled]
+ 							</text>
+ 							<g>
+ 								<path fill='none' stroke='#000000' stroke-width='1' d='M16 91Q36 91 56 91'/>
+ 								<path fill='#000000' stroke='none' d='M46 86 56 91 46 96Z'/>
+ 							</g>
+ 						</g>
+ 					</g>
+ 					<g>
+ 						<path fill='none' stroke='#000000' stroke-width='1' d='M16 144Q36 144 56 144'/>
+ 						<path fill='#000000' stroke='none' d='M46 139 56 144 46 149Z'/>
+ 					</g>
+ 					<g>
+ 						<path fill='none' stroke='#000000' stroke-width='1' d='M16 144Q36 440 56 440'/>
+ 						<path fill='#000000' stroke='none' d='M54.209 428.964 56 440 46.097 434.811Z'/>
+ 					</g>
+ 					<g>
+ 						<path fill='none' stroke='#000000' stroke-width='1' d='M16 144Q36 736 56 736'/>
+ 						<path fill='#000000' stroke='none' d='M55.643 724.825 56 736 46.846 729.581Z'/>
+ 					</g>
+ 					<g>
+ 						<path fill='none' stroke='#000000' stroke-width='1' d='M16 144Q36 6 56 6C172 6 172 6 288 6C318 6 318 144 348 144'/>
+ 						<path fill='#000000' stroke='none' d='M341.965 134.588 348 144 336.85 143.181Z'/>
+ 					</g>
+ 				</g>
+ 			</g>
+ 			<g>
+ 				<rect x='252' y='312' width='70' height='80' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 				<text x='256' y='329' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 					H* resume
+ 				</text>
+ 				<line x1='252' y1='336' x2='322' y2='336' stroke='#000000' stroke-width='1'/>
+ 			</g>
+ 			<g>
+ 				<path fill='none' stroke='#000000' stroke-width='1' d='M111 227.75Q141 144 171 144'/>
+ 				<path fill='#000000' stroke='none' d='M160.06 141.695 171 144 162.592 151.369Z'/>
+ 			</g>
+ 			<text x='116' y='245.75' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 				[warm]
+ 			</text>
+ 			<g>
+ 				<path fill='none' stroke='#000000' stroke-width='1' d='M252 352Q181.5 267.125 111 267.125'/>
+ 				<path fill='#000000' stroke='none' d='M120.597 272.861 111 267.125 121.347 262.889Z'/>
+ 			</g>
+ 			<g>
+ 				<path fill='none' stroke='#000000' stroke-width='1' d='M16 248Q36 248 56 248'/>
+ 				<path fill='#000000' stroke='none' d='M46 243 56 248 46 253Z'/>
+ 			</g>
+ 		</g>
+ 	</g>
+ 	<g>
+ 		<rect x='442.611' y='39.222' width='234' height='259.5' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 		<text x='547.111' y='56.222' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 			fault
+ 		</text>
+ 		<line x1='442.611' y1='63.222' x2='676.611' y2='63.222' stroke='#000000' stroke-width='1'/>
+ 		<rect x='458.611' y='79.222' width='202' height='203.5' fill='#ffffff' stroke='#000000' stroke-width='1'/>
+ 		<g transform='translate(463.611 104.746) scale(0.587)'>
+ 			<g>
+ 				<circle cx='17' cy='156.5' r='8' style='fill:#000000;stroke:#000000;stroke-width:1'/>
+ 			</g>
+ 			<g>
+ 				<rect x='59.5' y='114' width='50' height='85' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 				<text x='67.5' y='131' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 					alarm
+ 				</text>
+ 				<line x1='59.5' y1='138' x2='109.5' y2='138' stroke='#000000' stroke-width='1'/>
+ 			</g>
+ 			<g>
+ 				<rect x='204.944' y='10.666' width='59' height='85' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 				<text x='211.444' y='27.666' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 					clearing
+ 				</text>
+ 				<line x1='204.944' y1='34.666' x2='263.944' y2='34.666' stroke='#000000' stroke-width='1'/>
+ 			</g>
+ 			<g>
+ 				<rect x='241.611' y='164.556' width='66' height='95' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 				<rect x='246.611' y='169.556' width='56' height='85' rx='7.5' style='fill:none;stroke:#000000;stroke-width:2'/>
+ 				<text x='253.111' y='186.556' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 					cleared
+ 				</text>
+ 				<line x1='246.611' y1='193.556' x2='302.611' y2='193.556' stroke='#000000' stroke-width='1'/>
+ 			</g>
+ 			<g>
+ 				<path fill='none' stroke='#000000' stroke-width='1' d='M109.5 136.25Q157.222 32.791 204.944 32.791'/>
+ 				<path fill='#000000' stroke='none' d='M194.363 29.179 204.944 32.791 195.706 39.088Z'/>
+ 			</g>
+ 			<text x='114.5' y='154.25' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 				[service.arrived]
+ 			</text>
+ 			<g>
+ 				<path fill='none' stroke='#000000' stroke-width='1' d='M238.889 95.666Q276.667 130.111 276.667 164.556'/>
+ 				<path fill='#000000' stroke='none' d='M280.262 153.97 276.667 164.556 270.355 155.328Z'/>
+ 			</g>
+ 			<text x='243.889' y='113.666' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 				[clear.success]
+ 			</text>
+ 			<g>
+ 				<path fill='none' stroke='#000000' stroke-width='1' d='M204.944 73.416Q157.222 176.875 109.5 176.875'/>
+ 				<path fill='#000000' stroke='none' d='M120.081 180.487 109.5 176.875 118.738 170.578Z'/>
+ 			</g>
+ 			<text x='122.944' y='65.416' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 				[clear.timeout]
+ 			</text>
+ 			<g>
+ 				<path fill='none' stroke='#000000' stroke-width='1' d='M17 156.5Q38.25 156.5 59.5 156.5'/>
+ 				<path fill='#000000' stroke='none' d='M49.5 151.5 59.5 156.5 49.5 161.5Z'/>
+ 			</g>
+ 		</g>
+ 	</g>
+ 	<g>
+ 		<rect x='397.056' y='318.111' width='234' height='260.928' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 		<text x='481.056' y='335.111' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 			toolChange
+ 		</text>
+ 		<line x1='397.056' y1='342.111' x2='631.056' y2='342.111' stroke='#000000' stroke-width='1'/>
+ 		<rect x='413.056' y='358.111' width='202' height='204.928' fill='#ffffff' stroke='#000000' stroke-width='1'/>
+ 		<g transform='translate(418.056 391.231) scale(0.528)'>
+ 			<g>
+ 				<circle cx='17' cy='171.5' r='8' style='fill:#000000;stroke:#000000;stroke-width:1'/>
+ 			</g>
+ 			<g>
+ 				<rect x='65.056' y='10.111' width='68' height='85' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 				<text x='72.556' y='27.111' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 					removing
+ 				</text>
+ 				<line x1='65.056' y1='34.111' x2='133.056' y2='34.111' stroke='#000000' stroke-width='1'/>
+ 			</g>
+ 			<g>
+ 				<rect x='66.833' y='154.556' width='65' height='85' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 				<text x='74.333' y='171.556' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 					inserting
+ 				</text>
+ 				<line x1='66.833' y1='178.556' x2='131.833' y2='178.556' stroke='#000000' stroke-width='1'/>
+ 			</g>
+ 			<g>
+ 				<rect x='238.944' y='177.89' width='74' height='85' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 				<text x='246.444' y='194.89' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 					calibrating
+ 				</text>
+ 				<line x1='238.944' y1='201.89' x2='312.944' y2='201.89' stroke='#000000' stroke-width='1'/>
+ 			</g>
+ 			<g>
+ 				<rect x='222.278' y='12.889' width='82' height='95' rx='10' style='fill:#ffffff;stroke:#000000;stroke-width:2'/>
+ 				<rect x='227.278' y='17.889' width='72' height='85' rx='7.5' style='fill:none;stroke:#000000;stroke-width:2'/>
+ 				<text x='234.778' y='34.889' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 					toolReady
+ 				</text>
+ 				<line x1='227.278' y1='41.889' x2='299.278' y2='41.889' stroke='#000000' stroke-width='1'/>
+ 			</g>
+ 			<g>
+ 				<path fill='none' stroke='#000000' stroke-width='1' d='M99.056 95.111Q99.333 124.834 99.333 154.556'/>
+ 				<path fill='#000000' stroke='none' d='M104.286 144.533 99.333 154.556 94.286 144.579Z'/>
+ 			</g>
+ 			<text x='104.056' y='113.111' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 				[tool.removed]
+ 			</text>
+ 			<g>
+ 				<path fill='none' stroke='#000000' stroke-width='1' d='M131.833 197.056Q185.389 220.39 238.944 220.39'/>
+ 				<path fill='#000000' stroke='none' d='M229.084 215.12 238.944 220.39 228.812 225.116Z'/>
+ 			</g>
+ 			<text x='136.833' y='189.056' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 				[tool.inserted]
+ 			</text>
+ 			<g>
+ 				<path fill='none' stroke='#000000' stroke-width='1' d='M275.944 177.89Q263.278 142.89 263.278 107.889'/>
+ 				<path fill='#000000' stroke='none' d='M258.735 118.105 263.278 107.889 268.725 117.653Z'/>
+ 			</g>
+ 			<text x='280.944' y='169.89' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 				[tool.calibrated]
+ 			</text>
+ 			<g>
+ 				<path fill='none' stroke='#000000' stroke-width='1' d='M17 171.5Q41.028 52.611 65.056 52.611'/>
+ 				<path fill='#000000' stroke='none' d='M53.921 53.619 65.056 52.611 59.181 62.124Z'/>
+ 			</g>
+ 		</g>
+ 	</g>
+ 	<g>
+ 		<path fill='none' stroke='#000000' stroke-width='1' d='M290.617 169.997Q366.614 66.667 442.611 66.667'/>
+ 		<path fill='#000000' stroke='none' d='M432.224 62.532 442.611 66.667 433.07 72.496Z'/>
+ 	</g>
+ 	<text x='295.617' y='161.997' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 		[jam]
+ 	</text>
+ 	<g>
+ 		<path fill='none' stroke='#000000' stroke-width='1' d='M293.5 296.75Q345.278 383.343 397.056 383.343'/>
+ 		<path fill='#000000' stroke='none' d='M387.63 377.331 397.056 383.343 386.59 387.276Z'/>
+ 	</g>
+ 	<text x='298.5' y='288.75' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 		[tool.worn]
+ 	</text>
+ 	<g>
+ 		<path fill='none' stroke='#000000' stroke-width='1' d='M442.611 213.333Q360.055 210.25 277.5 210.25'/>
+ 		<path fill='#000000' stroke='none' d='M287.453 215.343 277.5 210.25 287.546 205.344Z'/>
+ 	</g>
+ 	<text x='347.611' y='231.333' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 		[done.state.fault]
+ 	</text>
+ 	<g>
+ 		<path fill='none' stroke='#000000' stroke-width='1' d='M397.056 513.807Q337.278 383.25 277.5 383.25'/>
+ 		<path fill='#000000' stroke='none' d='M286.732 389.557 277.5 383.25 288.084 379.648Z'/>
+ 	</g>
+ 	<text x='261.056' y='531.807' style='stroke:none;fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:12'>
+ 		[done.state.toolChange]
+ 	</text>
+ 	<g>
+ 		<path fill='none' stroke='#000000' stroke-width='1' d='M17 296.75Q38.25 296.75 59.5 296.75'/>
+ 		<path fill='#000000' stroke='none' d='M49.5 291.75 59.5 296.75 49.5 301.75Z'/>
+ 	</g>
+ </svg>

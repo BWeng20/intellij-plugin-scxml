@@ -14,6 +14,8 @@ The plugin needs an IDE of JetBrains, version 2026.3 or newer.
 
 ### Features
 
+![Screenshot.png](doc/Screenshot.png)
+
 #### Editor
 
 `.scxml` files are shown as text and diagram, side by side. Both show the same document: changes of the diagram are written to the text and can be
