@@ -1,7 +1,7 @@
 package com.bw.modelthings.intellij.run;
 
 import com.bw.modelthings.intellij.ScXmlSdkBundle;
-import com.bw.modelthings.intellij.settings.Configuration;
+import com.bw.modelthings.intellij.settings.RuntimeSettings;
 import com.intellij.execution.ExecutionException;
 import com.intellij.execution.configurations.GeneralCommandLine;
 import com.intellij.execution.configurations.PathEnvironmentVariableUtil;
@@ -30,7 +30,7 @@ public enum FsmRuntime
 	JAVA("javaFSM")
 			{
 				@Override
-				@NotNull GeneralCommandLine createCommandLine(@NotNull Configuration settings) throws ExecutionException
+				@NotNull GeneralCommandLine createCommandLine(@NotNull RuntimeSettings settings) throws ExecutionException
 				{
 					Path home = Path.of(settings._javaHome.isBlank() ? SystemProperties.getJavaHome() : settings._javaHome.trim());
 					Path java = home.resolve("bin")
@@ -53,7 +53,7 @@ public enum FsmRuntime
 	RUST("ruFSM")
 			{
 				@Override
-				@NotNull GeneralCommandLine createCommandLine(@NotNull Configuration settings) throws ExecutionException
+				@NotNull GeneralCommandLine createCommandLine(@NotNull RuntimeSettings settings) throws ExecutionException
 				{
 					Path program = settings._rustRuntime.isBlank() ? findCargoProgram("rufsm") : Path.of(settings._rustRuntime.trim());
 					if (program != null && Files.isRegularFile(program.resolve("Cargo.toml")))
@@ -106,16 +106,16 @@ public enum FsmRuntime
 	 *
 	 * @throws ExecutionException If the program is not installed.
 	 */
-	abstract @NotNull GeneralCommandLine createCommandLine(@NotNull Configuration settings) throws ExecutionException;
+	abstract @NotNull GeneralCommandLine createCommandLine(@NotNull RuntimeSettings settings) throws ExecutionException;
 
 	/**
 	 * Creates the command to start the program.
 	 *
-	 * @param settings The settings of the project.
+	 * @param settings The locations of the programs.
 	 * @param options  The options for the program.
 	 * @throws ExecutionException If the program is not installed.
 	 */
-	public @NotNull GeneralCommandLine createCommandLine(@NotNull Configuration settings, @NotNull Iterable<String> options)
+	public @NotNull GeneralCommandLine createCommandLine(@NotNull RuntimeSettings settings, @NotNull Iterable<String> options)
 			throws ExecutionException
 	{
 		try
@@ -130,7 +130,7 @@ public enum FsmRuntime
 		}
 	}
 
-	private static @NotNull Path getLibraries(@NotNull Configuration settings) throws ExecutionException
+	private static @NotNull Path getLibraries(@NotNull RuntimeSettings settings) throws ExecutionException
 	{
 		Path folder;
 		if (settings._javaRuntime.isBlank())

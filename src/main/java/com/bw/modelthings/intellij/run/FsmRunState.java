@@ -3,6 +3,7 @@ package com.bw.modelthings.intellij.run;
 import com.bw.modelthings.intellij.ScXmlSdkBundle;
 import com.bw.modelthings.intellij.settings.Configuration;
 import com.bw.modelthings.intellij.settings.PersistenceService;
+import com.bw.modelthings.intellij.settings.RuntimeSettings;
 import com.bw.modelthings.intellij.trace.TraceService;
 import com.intellij.execution.ExecutionException;
 import com.intellij.execution.ExecutionResult;
@@ -75,7 +76,7 @@ class FsmRunState extends CommandLineState
 						 .toString();
 		}
 		GeneralCommandLine commandLine = _configuration.getRuntime()
-													   .createCommandLine(settings, createArguments(options, settings, _isDebug, _port, _token));
+													   .createCommandLine(RuntimeSettings.getInstance(), createArguments(options, settings, _isDebug, _port, _token));
 		String folder = options.getWorkingDirectory()
 							   .isBlank() ? options.getFile()
 												   .isBlank() ? _configuration.getProject()
@@ -162,7 +163,7 @@ class FsmRunState extends CommandLineState
 		try
 		{
 			TraceService.getInstance(_configuration.getProject())
-						.showProcess(_configuration.getName(), getAddress(), _token, result.getProcessHandler(),
+						.showProcess(_configuration.getName(), getAddress(), _token, result.getProcessHandler(), executor,
 								file.isBlank() ? null : Path.of(file),
 								getIncludePaths(options, PersistenceService.getConfiguration(_configuration.getProject())), _isDebug);
 		}

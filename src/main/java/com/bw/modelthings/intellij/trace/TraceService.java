@@ -2,11 +2,9 @@ package com.bw.modelthings.intellij.trace;
 
 import com.bw.modelthings.intellij.ScXmlSdkBundle;
 import com.bw.modelthings.intellij.settings.PersistenceService;
-import com.intellij.execution.process.ProcessEvent;
+import com.intellij.execution.Executor;
 import com.intellij.execution.process.ProcessHandler;
-import com.intellij.execution.process.ProcessListener;
 import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.components.Service;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.wm.ToolWindow;
@@ -53,23 +51,16 @@ public final class TraceService
 	 * @param address      The address of the trace server.
 	 * @param token        The token to log in, can be empty.
 	 * @param process      The process.
+	 * @param executor     The executor that starts the process.
 	 * @param file         The SCXML file or null.
 	 * @param includePaths The folders used by the program to search for included files.
 	 * @param startsClient True if the file has to be started by the client, false if the program does it itself.
 	 */
 	public void showProcess(@NotNull String name, @NotNull String address, @NotNull String token, @NotNull ProcessHandler process,
-							@Nullable Path file, @NotNull List<Path> includePaths, boolean startsClient)
+							@NotNull Executor executor, @Nullable Path file, @NotNull List<Path> includePaths, boolean startsClient)
 	{
 		TracePanel panel = new TracePanel(_theProject, process, file, includePaths);
-		process.addProcessListener(new ProcessListener()
-		{
-			@Override
-			public void processTerminated(@NotNull ProcessEvent event)
-			{
-				ApplicationManager.getApplication()
-								  .invokeLater(panel.getClient()::disconnect, ModalityState.any());
-			}
-		});
+		panel.watchProcess(executor);
 		show(name, panel);
 		// The client calls the listener directly by Swing, but documents can only be saved in a context of the IDE.
 		Runnable starter = () -> ApplicationManager.getApplication()

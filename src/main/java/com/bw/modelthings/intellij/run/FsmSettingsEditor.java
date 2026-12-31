@@ -1,17 +1,16 @@
 package com.bw.modelthings.intellij.run;
 
 import com.bw.modelthings.intellij.ScXmlSdkBundle;
-import com.intellij.openapi.fileChooser.FileChooser;
-import com.intellij.openapi.fileChooser.FileChooserDescriptor;
+import com.bw.modelthings.intellij.settings.PathField;
+import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory;
 import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.options.SettingsEditor;
 import com.intellij.openapi.project.Project;
-import com.intellij.openapi.ui.TextFieldWithBrowseButton;
 import com.intellij.openapi.util.io.FileUtil;
-import com.intellij.openapi.vfs.LocalFileSystem;
-import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.ui.components.JBLabel;
 import com.intellij.ui.components.JBTextField;
 import com.intellij.util.ui.FormBuilder;
+import com.intellij.util.ui.UIUtil;
 import org.jetbrains.annotations.NotNull;
 
 import javax.swing.JComponent;
@@ -22,32 +21,21 @@ import java.io.File;
  */
 class FsmSettingsEditor extends SettingsEditor<FsmRunConfiguration>
 {
-	private final TextFieldWithBrowseButton _file = new TextFieldWithBrowseButton();
-	private final TextFieldWithBrowseButton _workingDirectory = new TextFieldWithBrowseButton();
-	private final JBTextField _includePaths = new JBTextField();
+	private final PathField _file;
+	private final PathField _workingDirectory;
+	private final PathField _includePaths;
 	private final JBTextField _tracePort = new JBTextField();
 	private final JBTextField _token = new JBTextField();
 	private final JBTextField _arguments = new JBTextField();
 
 	FsmSettingsEditor(@NotNull Project project)
 	{
-		addChooser(_file, project, new FileChooserDescriptor(true, false, false, false, false, false)
-				.withFileFilter(file -> "scxml".equalsIgnoreCase(file.getExtension())));
-		addChooser(_workingDirectory, project, new FileChooserDescriptor(false, true, false, false, false, false));
+		_file = new PathField(project, FileChooserDescriptorFactory.singleFile()
+																  .withFileFilter(file -> "scxml".equalsIgnoreCase(file.getExtension())), false);
+		_workingDirectory = new PathField(project, FileChooserDescriptorFactory.createSingleFolderDescriptor(), false);
+		_includePaths = new PathField(project, FileChooserDescriptorFactory.createSingleFolderDescriptor(), true);
 		_tracePort.getEmptyText()
 				  .setText(ScXmlSdkBundle.message("run.port.default"));
-	}
-
-	private static void addChooser(@NotNull TextFieldWithBrowseButton field, @NotNull Project project,
-								   @NotNull FileChooserDescriptor descriptor)
-	{
-		field.addActionListener(e ->
-		{
-			VirtualFile current = field.getText()
-									   .isBlank() ? null : LocalFileSystem.getInstance()
-																		  .findFileByPath(FileUtil.toSystemIndependentName(field.getText()));
-			FileChooser.chooseFile(descriptor, project, field, current, file -> field.setText(file.getPresentableUrl()));
-		});
 	}
 
 	@Override
@@ -93,6 +81,18 @@ class FsmSettingsEditor extends SettingsEditor<FsmRunConfiguration>
 		options.setArguments(_arguments.getText());
 	}
 
+	/**
+	 * Creates a text with several lines. Without a width, the dialog would be as wide as the text.
+	 */
+	private static @NotNull JBLabel createComment(@NotNull String html)
+	{
+		JBLabel label = new JBLabel("", UIUtil.ComponentStyle.SMALL, UIUtil.FontColor.BRIGHTER);
+		int width = 80 * label.getFontMetrics(label.getFont())
+							  .charWidth('x');
+		label.setText("<html><body width=" + width + ">" + html + "</body></html>");
+		return label;
+	}
+
 	@Override
 	protected @NotNull JComponent createEditor()
 	{
@@ -104,6 +104,7 @@ class FsmSettingsEditor extends SettingsEditor<FsmRunConfiguration>
 						  .addLabeledComponent(ScXmlSdkBundle.message("run.port"), _tracePort)
 						  .addLabeledComponent(ScXmlSdkBundle.message("run.token"), _token)
 						  .addLabeledComponent(ScXmlSdkBundle.message("run.arguments"), _arguments)
+						  .addComponent(createComment(ScXmlSdkBundle.message("run.modes")))
 						  .getPanel();
 	}
 }

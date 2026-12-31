@@ -36,7 +36,8 @@ created manually. The runtime is an own process, it is stopped by the _Stop_ but
 | End           | Together with the state machine     | Only by _Stop_, so changed versions of the file can be tested without restart |
 | Trace server  | Token only if specified             | Always with a token, a random one if none is specified                       |
 
-In both modes, the trace server can only be reached from the same computer.
+In both modes, the trace server can only be reached from the same computer. There are no breakpoints, but the trace window can pause sessions and
+execute them step by step.
 
 javaFSM is part of the plugin and is executed with the Java of the IDE. ruFSM has to be installed, including the trace server that is not part of the
 default features:
@@ -48,7 +49,8 @@ cargo install ruFsm --features TraceServer,WebSocketEventIOProcessor
 #### Trace Window
 
 The tool window _FSM Trace_ has a tab for each started runtime. It shows sessions, active states and traces, sends events, evaluates expressions,
-and executes sessions step by step. _Start File_ in the toolbar uploads the current version of the file and replaces the running one.
+and executes sessions step by step. _Start File_ in the toolbar uploads the current version of the file and replaces the running one. If the
+program ends, the tab shows whether it was stopped or has failed, with a link to its console.
 
 _Overview_ shows all levels of the FSM at once, _Editor Layout_ the diagram as in the editor, but read-only and with the active states. By default it
 follows the active states into inner levels. It needs the version of the file that was started, so it is not available for an FSM on another computer
@@ -75,8 +77,9 @@ shortens all delays.
 
 #### Settings
 
-_Settings / Languages & Frameworks / SCXML SDK_ contains the drawing options of the diagrams, folders for included files and the locations of the runtimes.
-For ruFSM this can also be the folder of the Cargo project, it is then built before the start.
+_Settings / Languages & Frameworks / SCXML SDK_ contains the folders for included files and the drawing options of the diagrams, both are stored in the
+project. The locations of the runtimes are stored for this computer only and are used by all projects. For ruFSM this can also be the folder of the
+Cargo project, it is then built before the start.
 
 _Settings / Editor / Color Scheme / SCXML_ contains the color of active states and transitions in the trace window. All other colors of the
 diagrams are the ones of the text editor.

@@ -2,7 +2,7 @@ package com.bw.modelthings.intellij.run;
 
 import com.bw.fsm.ui.TraceClient;
 import com.bw.modelthings.intellij.settings.Configuration;
-import com.bw.modelthings.intellij.settings.PersistenceService;
+import com.bw.modelthings.intellij.settings.RuntimeSettings;
 import com.intellij.execution.Executor;
 import com.intellij.execution.actions.ConfigurationContext;
 import com.intellij.execution.executors.DefaultDebugExecutor;
@@ -46,7 +46,7 @@ public class FsmRunTest extends BasePlatformTestCase
 		super.setUp();
 		_file = Files.createTempFile("fsm", ".scxml");
 		Files.writeString(_file, TEXT);
-		Configuration settings = PersistenceService.getConfiguration(getProject());
+		RuntimeSettings settings = RuntimeSettings.getInstance();
 		settings._javaRuntime = System.getProperty("fsm.runtime");
 		settings._rustRuntime = System.getProperty("rufsm");
 	}
@@ -56,8 +56,8 @@ public class FsmRunTest extends BasePlatformTestCase
 	{
 		try
 		{
-			getProject().getService(PersistenceService.class)
-						.loadState(new Configuration());
+			RuntimeSettings.getInstance()
+						   .loadState(new RuntimeSettings());
 			Files.deleteIfExists(_file);
 		}
 		catch (Throwable e)

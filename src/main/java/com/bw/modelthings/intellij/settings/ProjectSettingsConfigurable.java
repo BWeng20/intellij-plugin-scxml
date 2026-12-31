@@ -1,10 +1,12 @@
 package com.bw.modelthings.intellij.settings;
 
 import com.bw.modelthings.intellij.ScXmlSdkBundle;
+import com.intellij.openapi.fileChooser.FileChooserDescriptor;
+import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory;
 import com.intellij.openapi.options.Configurable;
 import com.intellij.openapi.project.Project;
+import com.intellij.ui.TitledSeparator;
 import com.intellij.ui.components.JBCheckBox;
-import com.intellij.ui.components.JBTextField;
 import com.intellij.util.ui.FormBuilder;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -26,10 +28,10 @@ public class ProjectSettingsConfigurable implements Configurable
 	private JBCheckBox _strokeControlPure;
 	private JBCheckBox _buffered;
 	private JBCheckBox _zoomByMouseWheel;
-	private JBTextField _includePaths;
-	private JBTextField _rustRuntime;
-	private JBTextField _javaRuntime;
-	private JBTextField _javaHome;
+	private PathField _includePaths;
+	private PathField _rustRuntime;
+	private PathField _javaRuntime;
+	private PathField _javaHome;
 
 	/**
 	 * Creates a new instance. Called by the framework.
@@ -57,33 +59,34 @@ public class ProjectSettingsConfigurable implements Configurable
 			_strokeControlPure = new JBCheckBox(ScXmlSdkBundle.message("settings.strokeControlPure"));
 			_buffered = new JBCheckBox(ScXmlSdkBundle.message("settings.states.buffered"));
 			_zoomByMouseWheel = new JBCheckBox(ScXmlSdkBundle.message("settings.zoomByCtrlKey"));
-			_includePaths = new JBTextField();
-			_rustRuntime = createField("settings.rustRuntime.default");
-			_javaRuntime = createField("settings.javaRuntime.default");
-			_javaHome = createField("settings.javaHome.default");
+			_includePaths = new PathField(_theProject, FileChooserDescriptorFactory.createSingleFolderDescriptor(), true);
+			_rustRuntime = createField(FileChooserDescriptorFactory.singleFileOrDir(), "settings.rustRuntime.default");
+			_javaRuntime = createField(FileChooserDescriptorFactory.createSingleFolderDescriptor(), "settings.javaRuntime.default");
+			_javaHome = createField(FileChooserDescriptorFactory.createSingleFolderDescriptor(), "settings.javaHome.default");
 
 			_editorComponent = FormBuilder.createFormBuilder()
+										  .addComponent(new TitledSeparator(ScXmlSdkBundle.message("settings.project")))
+										  .addLabeledComponent(ScXmlSdkBundle.message("settings.includePaths", File.pathSeparator), _includePaths, 1)
+										  .addComponent(new TitledSeparator(ScXmlSdkBundle.message("settings.runtimes")))
+										  .addLabeledComponent(ScXmlSdkBundle.message("settings.rustRuntime"), _rustRuntime, 1)
+										  .addLabeledComponent(ScXmlSdkBundle.message("settings.javaRuntime"), _javaRuntime, 1)
+										  .addLabeledComponent(ScXmlSdkBundle.message("settings.javaHome"), _javaHome, 1)
+										  .addComponent(new TitledSeparator(ScXmlSdkBundle.message("settings.diagrams")))
+										  .addComponent(_zoomByMouseWheel, 1)
 										  .addComponent(_antialiasing, 1)
 										  .addComponent(_fractionalMetrics, 1)
 										  .addComponent(_strokeControlPure, 1)
 										  .addComponent(_buffered, 1)
-										  .addComponent(_zoomByMouseWheel, 1)
-										  .addLabeledComponent(ScXmlSdkBundle.message("settings.includePaths", File.pathSeparator), _includePaths, 1)
-										  .addSeparator()
-										  .addLabeledComponent(ScXmlSdkBundle.message("settings.rustRuntime"), _rustRuntime, 1)
-										  .addLabeledComponent(ScXmlSdkBundle.message("settings.javaRuntime"), _javaRuntime, 1)
-										  .addLabeledComponent(ScXmlSdkBundle.message("settings.javaHome"), _javaHome, 1)
 										  .addComponentFillVertically(new JPanel(), 0)
 										  .getPanel();
 		}
 		return _editorComponent;
 	}
 
-	private static @NotNull JBTextField createField(@NotNull String hintKey)
+	private @NotNull PathField createField(@NotNull FileChooserDescriptor descriptor, @NotNull String hintKey)
 	{
-		JBTextField field = new JBTextField();
-		field.getEmptyText()
-			 .setText(ScXmlSdkBundle.message(hintKey));
+		PathField field = new PathField(_theProject, descriptor, false);
+		field.setHint(ScXmlSdkBundle.message(hintKey));
 		return field;
 	}
 
@@ -91,15 +94,16 @@ public class ProjectSettingsConfigurable implements Configurable
 	public boolean isModified()
 	{
 		Configuration configuration = PersistenceService.getConfiguration(_theProject);
+		RuntimeSettings runtimes = RuntimeSettings.getInstance();
 		return configuration._buffered != _buffered.isSelected() ||
 				configuration._antialiasing != _antialiasing.isSelected() ||
 				configuration._fractionalMetrics != _fractionalMetrics.isSelected() ||
 				configuration._strokeControlPure != _strokeControlPure.isSelected() ||
 				configuration._zoomByMetaMouseWheelEnabled != _zoomByMouseWheel.isSelected() ||
 				!configuration._includePaths.equals(_includePaths.getText()) ||
-				!configuration._rustRuntime.equals(_rustRuntime.getText()) ||
-				!configuration._javaRuntime.equals(_javaRuntime.getText()) ||
-				!configuration._javaHome.equals(_javaHome.getText());
+				!runtimes._rustRuntime.equals(_rustRuntime.getText()) ||
+				!runtimes._javaRuntime.equals(_javaRuntime.getText()) ||
+				!runtimes._javaHome.equals(_javaHome.getText());
 	}
 
 	@Override
@@ -112,9 +116,10 @@ public class ProjectSettingsConfigurable implements Configurable
 		configuration._strokeControlPure = _strokeControlPure.isSelected();
 		configuration._zoomByMetaMouseWheelEnabled = _zoomByMouseWheel.isSelected();
 		configuration._includePaths = _includePaths.getText();
-		configuration._rustRuntime = _rustRuntime.getText();
-		configuration._javaRuntime = _javaRuntime.getText();
-		configuration._javaHome = _javaHome.getText();
+		RuntimeSettings runtimes = RuntimeSettings.getInstance();
+		runtimes._rustRuntime = _rustRuntime.getText();
+		runtimes._javaRuntime = _javaRuntime.getText();
+		runtimes._javaHome = _javaHome.getText();
 
 		_theProject.getMessageBus()
 				   .syncPublisher(ConfigurationListener.TOPIC)
@@ -131,8 +136,9 @@ public class ProjectSettingsConfigurable implements Configurable
 		_strokeControlPure.setSelected(configuration._strokeControlPure);
 		_zoomByMouseWheel.setSelected(configuration._zoomByMetaMouseWheelEnabled);
 		_includePaths.setText(configuration._includePaths);
-		_rustRuntime.setText(configuration._rustRuntime);
-		_javaRuntime.setText(configuration._javaRuntime);
-		_javaHome.setText(configuration._javaHome);
+		RuntimeSettings runtimes = RuntimeSettings.getInstance();
+		_rustRuntime.setText(runtimes._rustRuntime);
+		_javaRuntime.setText(runtimes._javaRuntime);
+		_javaHome.setText(runtimes._javaHome);
 	}
 }

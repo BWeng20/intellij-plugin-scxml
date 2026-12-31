@@ -54,21 +54,6 @@ public class Configuration
 	public String _includePaths = "";
 
 	/**
-	 * The program "rufsm" or the folder of a Cargo project that contains it. Empty to search for it.
-	 */
-	public String _rustRuntime = "";
-
-	/**
-	 * A folder with the libraries of the javaFSM trace server. Empty to use the one of this plugin.
-	 */
-	public String _javaRuntime = "";
-
-	/**
-	 * Home folder of the Java version to execute javaFSM. Empty to use the one of the IDE.
-	 */
-	public String _javaHome = "";
-
-	/**
 	 * Gets the folders to search for included files. Illegal paths are ignored.
 	 *
 	 * @return The folders, possibly empty.

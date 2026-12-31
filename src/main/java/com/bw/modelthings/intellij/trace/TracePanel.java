@@ -6,7 +6,12 @@ import com.bw.modelthings.intellij.ScXmlSdkBundle;
 import com.bw.modelthings.intellij.settings.ConfigurationListener;
 import com.bw.modelthings.intellij.settings.PersistenceService;
 import com.intellij.icons.AllIcons;
+import com.intellij.execution.Executor;
+import com.intellij.execution.process.BaseProcessHandler;
+import com.intellij.execution.process.ProcessEvent;
 import com.intellij.execution.process.ProcessHandler;
+import com.intellij.execution.process.ProcessListener;
+import com.intellij.execution.ui.RunContentManager;
 import com.intellij.ide.util.PropertiesComponent;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.actionSystem.ActionManager;
@@ -15,6 +20,7 @@ import com.intellij.openapi.actionSystem.ActionUpdateThread;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.DefaultActionGroup;
 import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.editor.colors.EditorColorsManager;
 import com.intellij.openapi.editor.colors.EditorColorsScheme;
 import com.intellij.openapi.fileEditor.FileDocumentManager;
@@ -23,6 +29,7 @@ import com.intellij.openapi.project.DumbAwareAction;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.SimpleToolWindowPanel;
 import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.ui.EditorNotificationPanel;
 import com.intellij.ui.JBColor;
 import com.intellij.ui.components.JBScrollPane;
 import com.intellij.util.ui.JBUI;
@@ -43,6 +50,7 @@ import java.awt.Graphics;
 import java.awt.Rectangle;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
 /**
@@ -59,6 +67,7 @@ class TracePanel extends SimpleToolWindowPanel implements Disposable
 	private final TraceClient _client;
 	private final @Nullable ProcessHandler _process;
 	private final @Nullable Path _file;
+	private final JPanel _notification = new JPanel(new BorderLayout());
 
 	/**
 	 * Creates a new panel.
@@ -92,7 +101,18 @@ class TracePanel extends SimpleToolWindowPanel implements Disposable
 
 		DefaultActionGroup actions = new DefaultActionGroup();
 		actions.add(new TraceAction("trace.start", AllIcons.Actions.Restart, this::startFile,
-				() -> _client.isReady() && getFileToStart() != null));
+				() -> _client.isReady() && getFileToStart() != null)
+		{
+			@Override
+			public void update(@NotNull AnActionEvent e)
+			{
+				super.update(e);
+				Path fileToStart = getFileToStart();
+				e.getPresentation()
+				 .setDescription(fileToStart == null ? ScXmlSdkBundle.message("trace.start.noFile")
+						 : ScXmlSdkBundle.message("trace.start.description", fileToStart.getFileName()));
+			}
+		});
 		if (process != null)
 		{
 			actions.add(new TraceAction("trace.stop", AllIcons.Actions.Suspend, process::destroyProcess,
@@ -111,7 +131,64 @@ class TracePanel extends SimpleToolWindowPanel implements Disposable
 		}
 		JBScrollPane scrollPane = new JBScrollPane(new ClientView(_client));
 		scrollPane.setBorder(JBUI.Borders.empty());
-		setContent(scrollPane);
+		JPanel content = new JPanel(new BorderLayout());
+		content.add(_notification, BorderLayout.NORTH);
+		content.add(scrollPane, BorderLayout.CENTER);
+		setContent(content);
+	}
+
+	/**
+	 * Closes the connection as soon as the process has ended and shows the reason.
+	 *
+	 * @param executor The executor that has started the process, used to find its console.
+	 */
+	void watchProcess(@NotNull Executor executor)
+	{
+		Objects.requireNonNull(_process)
+			   .addProcessListener(new ProcessListener()
+			   {
+				   private volatile boolean _isStopped;
+
+				   @Override
+				   public void processWillTerminate(@NotNull ProcessEvent event, boolean willBeDestroyed)
+				   {
+					   // The parameter is also true if the process has ended by itself.
+					   _isStopped = event.getProcessHandler() instanceof BaseProcessHandler<?> handler && handler.getProcess()
+																												 .isAlive();
+				   }
+
+				   @Override
+				   public void processTerminated(@NotNull ProcessEvent event)
+				   {
+					   ApplicationManager.getApplication()
+										 .invokeLater(() -> processEnded(executor, _isStopped, event.getExitCode()), ModalityState.any());
+				   }
+			   }, this);
+	}
+
+	private void processEnded(@NotNull Executor executor, boolean isStopped, int exitCode)
+	{
+		_client.disconnect();
+		boolean isError = !isStopped && exitCode != 0;
+		EditorNotificationPanel panel = new EditorNotificationPanel(isError ? EditorNotificationPanel.Status.Error
+				: EditorNotificationPanel.Status.Info);
+		panel.setText(isStopped ? ScXmlSdkBundle.message("trace.ended.stopped")
+				: isError ? ScXmlSdkBundle.message("trace.ended.error", String.valueOf(exitCode)) : ScXmlSdkBundle.message("trace.ended"));
+		panel.createActionLabel(ScXmlSdkBundle.message("trace.showConsole"), () ->
+		{
+			RunContentManager manager = RunContentManager.getInstance(_theProject);
+			if (manager.findContentDescriptor(executor, _process) == null)
+			{
+				panel.setText(ScXmlSdkBundle.message("trace.noConsole"));
+			}
+			else
+			{
+				manager.toFrontRunContent(executor, _process);
+			}
+		});
+		_notification.removeAll();
+		_notification.add(panel, BorderLayout.CENTER);
+		_notification.revalidate();
 	}
 
 	/**
@@ -183,14 +260,14 @@ class TracePanel extends SimpleToolWindowPanel implements Disposable
 		_client.disconnect();
 	}
 
-	private static final class TraceAction extends DumbAwareAction
+	private static class TraceAction extends DumbAwareAction
 	{
 		private final Runnable _command;
 		private final BooleanSupplier _isEnabled;
 
 		private TraceAction(@NotNull String textKey, @NotNull Icon icon, @NotNull Runnable command, @NotNull BooleanSupplier isEnabled)
 		{
-			super(ScXmlSdkBundle.message(textKey), ScXmlSdkBundle.message(textKey + ".description"), icon);
+			super(ScXmlSdkBundle.message(textKey), ScXmlSdkBundle.message(textKey + ".description", ""), icon);
 			_command = command;
 			_isEnabled = isEnabled;
 		}

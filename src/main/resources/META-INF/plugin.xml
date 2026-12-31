@@ -37,6 +37,7 @@
         <standardResource url="http://berndwengenroth.de/GraphExtension/1.0" path="schema/graph.xsd"/>
         <standardResource url="http://www.w3.org/2005/07/scxml" path="schema/scxml.xsd"/>
         <fileType name="XML" extensions="scxml"/>
+        <fileIconProvider implementation="com.bw.modelthings.intellij.ScxmlIconProvider"/>
         <internalFileTemplate name="SCXML.scxml"/>
 
         <fileEditorProvider implementation="com.bw.modelthings.intellij.editor.ScxmlEditorProvider"/>

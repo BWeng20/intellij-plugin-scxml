@@ -16,8 +16,10 @@ import com.intellij.openapi.actionSystem.ActionToolbar;
 import com.intellij.openapi.actionSystem.ActionUpdateThread;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
+import com.intellij.openapi.actionSystem.CustomShortcutSet;
 import com.intellij.openapi.actionSystem.DefaultActionGroup;
 import com.intellij.openapi.actionSystem.IdeActions;
+import com.intellij.openapi.actionSystem.ShortcutSet;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.command.WriteCommandAction;
@@ -39,6 +41,7 @@ import com.intellij.openapi.fileEditor.TextEditorWithPreview;
 import com.intellij.openapi.project.DumbAwareAction;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
+import com.intellij.openapi.util.SystemInfo;
 import com.intellij.openapi.util.UserDataHolderBase;
 import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.openapi.vfs.LocalFileSystem;
@@ -64,7 +67,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.function.Supplier;
 
 /**
  * Graphical SCXML editor. Reuses the diagram of the javaFSM editor.<br>
@@ -92,6 +94,7 @@ public class ScxmlGraphEditor extends UserDataHolderBase implements FileEditor
 	private final JLabel _status = new JLabel(" ");
 	private final FsmGraphPanel _graph;
 	private final ProblemList _problems;
+	private final ActionToolbar _toolbar;
 	private final Alarm _alarm = new Alarm(Alarm.ThreadToUse.SWING_THREAD, this);
 
 	/**
@@ -128,12 +131,12 @@ public class ScxmlGraphEditor extends UserDataHolderBase implements FileEditor
 		_errorPanel.setVisible(false);
 		_status.setBorder(BorderFactory.createEmptyBorder(2, 5, 2, 5));
 
-		ActionToolbar toolbar = ActionManager.getInstance()
-											 .createActionToolbar("ScxmlGraphEditor", createActions(), true);
-		toolbar.setTargetComponent(_graph);
+		_toolbar = ActionManager.getInstance()
+								.createActionToolbar("ScxmlGraphEditor", createActions(), true);
+		_toolbar.setTargetComponent(_graph);
 
 		JPanel north = new JPanel(new BorderLayout());
-		north.add(toolbar.getComponent(), BorderLayout.NORTH);
+		north.add(_toolbar.getComponent(), BorderLayout.NORTH);
 		north.add(_errorPanel, BorderLayout.SOUTH);
 		JPanel south = new JPanel(new BorderLayout());
 		south.add(_problems, BorderLayout.CENTER);
@@ -212,6 +215,7 @@ public class ScxmlGraphEditor extends UserDataHolderBase implements FileEditor
 		_errorPanel.setVisible(_error != null);
 		// Without any document, there is nothing to show.
 		_graph.setVisible(_scxml != null);
+		_toolbar.updateActionsAsync();
 		_component.revalidate();
 	}
 
@@ -273,6 +277,11 @@ public class ScxmlGraphEditor extends UserDataHolderBase implements FileEditor
 	/**
 	 * Gets the content of the diagram or null if the text was never correct.
 	 */
+	@NotNull ActionToolbar getToolbar()
+	{
+		return _toolbar;
+	}
+
 	@Nullable ScxmlDocument getScxml()
 	{
 		return _scxml;
@@ -359,59 +368,86 @@ public class ScxmlGraphEditor extends UserDataHolderBase implements FileEditor
 	private @NotNull DefaultActionGroup createActions()
 	{
 		DefaultActionGroup group = new DefaultActionGroup();
-		addAction(group, "editor.newState", AllIcons.General.Add, null, _graph::addState);
-		addAction(group, "editor.delete", AllIcons.General.Remove, IdeActions.ACTION_DELETE, _graph::deleteSelected);
-		addAction(group, "editor.editContent", AllIcons.Actions.Edit, null, _graph::editContent);
-		addAction(group, "editor.arrange", AllIcons.Graph.Layout, null, _graph::arrangeStates);
+		addAction(group, "editor.newState", AllIcons.General.Add, null, true, _graph::addState);
+		addAction(group, "editor.delete", AllIcons.General.Remove, getShortcuts(IdeActions.ACTION_DELETE), true, _graph::deleteSelected);
+		addAction(group, "editor.editContent", AllIcons.Actions.Edit, null, true, _graph::editContent);
+		addAction(group, "editor.arrange", AllIcons.Graph.Layout, null, true, _graph::arrangeStates);
 		group.addSeparator();
-		addAction(group, "editor.zoomIn", AllIcons.General.ZoomIn, IdeActions.ACTION_EXPAND_REGION, () -> _graph.zoom(1));
-		addAction(group, "editor.zoomOut", AllIcons.General.ZoomOut, IdeActions.ACTION_COLLAPSE_REGION, () -> _graph.zoom(-1));
-		addAction(group, "editor.originalSize", AllIcons.General.ActualZoom, null, _graph::resetZoom);
-		addAction(group, "editor.fit", AllIcons.General.FitContent, null, _graph::fitToWindow);
+		addAction(group, "editor.zoomIn", AllIcons.General.ZoomIn, getShortcuts(IdeActions.ACTION_EXPAND_REGION), false,
+				() -> _graph.zoom(1));
+		addAction(group, "editor.zoomOut", AllIcons.General.ZoomOut, getShortcuts(IdeActions.ACTION_COLLAPSE_REGION), false,
+				() -> _graph.zoom(-1));
+		addAction(group, "editor.originalSize", AllIcons.General.ActualZoom, getDigitShortcuts(0), false, _graph::resetZoom);
+		addAction(group, "editor.fit", AllIcons.General.FitContent, getDigitShortcuts(9), false, _graph::fitToWindow);
 		group.addSeparator();
-		addAction(group, "editor.exportSvg", AllIcons.ToolbarDecorator.Export, null, this::exportSvg);
+		addAction(group, "editor.exportSvg", AllIcons.ToolbarDecorator.Export, null, false, this::exportSvg);
 
 		// These have no button, only the shortcuts of the IDE.
-		registerShortcut(IdeActions.ACTION_COPY, _graph::copy);
-		registerShortcut(IdeActions.ACTION_PASTE, _graph::paste);
-		registerShortcut(IdeActions.ACTION_SELECT_ALL, _graph::selectAll);
+		registerShortcut(getShortcuts(IdeActions.ACTION_COPY), _graph::copy);
+		registerShortcut(getShortcuts(IdeActions.ACTION_PASTE), _graph::paste);
+		registerShortcut(getShortcuts(IdeActions.ACTION_SELECT_ALL), _graph::selectAll);
 		return group;
 	}
 
 	/**
 	 * @param shortcutAction The action of the IDE whose shortcut is used if the diagram has the focus, null for none.
 	 */
-	private void addAction(@NotNull DefaultActionGroup group, @NotNull String textKey, @NotNull Icon icon,
-						   @Nullable String shortcutAction, @NotNull Runnable command)
+	private static @NotNull ShortcutSet getShortcuts(@NotNull String action)
 	{
-		AnAction action = new GraphAction(() -> ScXmlSdkBundle.message(textKey), icon, command);
+		return ActionManager.getInstance()
+							.getAction(action)
+							.getShortcutSet();
+	}
+
+	/**
+	 * Gets Ctrl or Meta with a digit. The IDE uses these for bookmarks, they still work outside of the diagram.
+	 */
+	private static @NotNull ShortcutSet getDigitShortcuts(int digit)
+	{
+		String modifier = SystemInfo.isMac ? "meta " : "control ";
+		return CustomShortcutSet.fromString(modifier + digit, modifier + "NUMPAD" + digit);
+	}
+
+	/**
+	 * Adds a button.
+	 *
+	 * @param isChange True if the command changes the file, so it is not possible as long as the text has errors.
+	 */
+	private void addAction(@NotNull DefaultActionGroup group, @NotNull String textKey, @NotNull Icon icon,
+						   @Nullable ShortcutSet shortcuts, boolean isChange, @NotNull Runnable command)
+	{
+		AnAction action = new GraphAction(ScXmlSdkBundle.message(textKey), ScXmlSdkBundle.message(textKey + ".description"), icon,
+				isChange, command);
 		group.add(action);
-		if (shortcutAction != null)
+		if (shortcuts != null)
 		{
-			registerShortcut(shortcutAction, action);
+			// Only shown by the tooltip.
+			action.setShortcutSet(shortcuts);
+			registerShortcut(shortcuts, command);
 		}
 	}
 
-	private void registerShortcut(@NotNull String shortcutAction, @NotNull Runnable command)
+	/**
+	 * Shortcuts are also handled if a change is not possible: the user gets the reason, and the IDE doesn't use them for the text.
+	 */
+	private void registerShortcut(@NotNull ShortcutSet shortcuts, @NotNull Runnable command)
 	{
-		registerShortcut(shortcutAction, new GraphAction(() -> shortcutAction, null, command));
-	}
-
-	private void registerShortcut(@NotNull String shortcutAction, @NotNull AnAction action)
-	{
-		action.registerCustomShortcutSet(ActionManager.getInstance()
-													  .getAction(shortcutAction)
-													  .getShortcutSet(), _graph.getGraphPane(), this);
+		new GraphAction("", "", null, false, command).registerCustomShortcutSet(shortcuts, _graph.getGraphPane(), this);
 	}
 
 	private final class GraphAction extends DumbAwareAction
 	{
 		private final Runnable _command;
+		private final String _description;
+		private final boolean _isChange;
 
-		private GraphAction(@NotNull Supplier<String> text, @Nullable Icon icon, @NotNull Runnable command)
+		private GraphAction(@NotNull String text, @NotNull String description, @Nullable Icon icon, boolean isChange,
+							@NotNull Runnable command)
 		{
-			super(text, icon);
+			super(text, description, icon);
 			_command = command;
+			_description = description;
+			_isChange = isChange;
 		}
 
 		@Override
@@ -423,8 +459,11 @@ public class ScxmlGraphEditor extends UserDataHolderBase implements FileEditor
 		@Override
 		public void update(@NotNull AnActionEvent e)
 		{
+			boolean isBlocked = _isChange && _error != null;
 			e.getPresentation()
-			 .setEnabled(_scxml != null);
+			 .setEnabled(_scxml != null && !isBlocked);
+			e.getPresentation()
+			 .setDescription(isBlocked ? ScXmlSdkBundle.message("editor.textHasErrors") : _description);
 		}
 
 		@Override
